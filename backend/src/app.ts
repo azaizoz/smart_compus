@@ -1,0 +1,39 @@
+import cors from 'cors';
+import express, { NextFunction, Request, Response } from 'express';
+import helmet from 'helmet';
+import { env } from './config/env.js';
+import { academicsRouter } from './routes/academics.js';
+import { adminUsersRouter } from './routes/adminUsers.js';
+import { meRouter } from './routes/me.js';
+
+export function createApp() {
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CORS_ORIGIN.split(',').map((s) => s.trim()),
+      credentials: false,
+    }),
+  );
+  app.use(express.json({ limit: '256kb' }));
+
+  app.get('/health', (_req, res) => {
+    res.json({
+      status: 'ok',
+      project: env.FIREBASE_PROJECT_ID,
+      timezone: 'Africa/Tunis',
+    });
+  });
+
+  app.use('/api/me', meRouter);
+  app.use('/api/admin/users', adminUsersRouter);
+  app.use('/api', academicsRouter);
+
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const message = err instanceof Error ? err.message : 'Internal server error';
+    res.status(500).json({ error: 'INTERNAL_ERROR', message });
+  });
+
+  return app;
+}

@@ -1,0 +1,111 @@
+export type Locale = 'fr' | 'ar';
+
+export const DAYS_LABEL: Record<Locale, Record<number, string>> = {
+  fr: {
+    1: 'Lundi',
+    2: 'Mardi',
+    3: 'Mercredi',
+    4: 'Jeudi',
+    5: 'Vendredi',
+    6: 'Samedi',
+    7: 'Dimanche',
+  },
+  ar: {
+    1: 'الإثنين',
+    2: 'الثلاثاء',
+    3: 'الأربعاء',
+    4: 'الخميس',
+    5: 'الجمعة',
+    6: 'السبت',
+    7: 'الأحد',
+  },
+};
+
+export const T = {
+  fr: {
+    appName: 'Mon Campus — FST Sidi Bouzid',
+    portalSubtitle: 'Portail Professeur & Administration',
+    email: 'Adresse e-mail',
+    password: 'Mot de passe',
+    signIn: 'Se connecter',
+    signingIn: 'Connexion...',
+    signOut: 'Déconnexion',
+    studentBlocked:
+      'Les comptes étudiants utilisent exclusivement l’application mobile Android Mon Campus.',
+    authError: 'Identifiants invalides ou serveur indisponible.',
+    loading: 'Chargement...',
+    profTabSchedule: 'Mon Emploi du temps',
+    adminTabUsers: 'Utilisateurs & Rôles',
+    adminTabTimetable: 'Emplois du temps',
+    createAccount: 'Créer un compte',
+    fullNameFr: 'Nom complet (FR)',
+    fullNameAr: 'الاسم الكامل (AR)',
+    role: 'Rôle',
+    department: 'Département',
+    group: 'Groupe',
+    studentCode: 'Matricule étudiant',
+    active: 'Actif',
+    disabled: 'Désactivé',
+    toggleStatus: 'Changer statut',
+    addSlot: 'Ajouter un créneau',
+    course: 'Matière',
+    room: 'Salle',
+    day: 'Jour',
+    startTime: 'Début',
+    endTime: 'Fin',
+    type: 'Type',
+    deactivate: 'Désactiver',
+    noEntries: 'Aucune séance trouvée.',
+    roleStudent: 'Étudiant',
+    roleProfessor: 'Professeur',
+    roleAdmin: 'Administrateur',
+    profUpcomingNotice:
+      'Phase 4 à venir : lancement QR de présence et annulation de séance depuis ce tableau.',
+  },
+  ar: {
+    appName: 'Mon Campus — كلية العلوم والتقنيات بسيدي بوزيد',
+    portalSubtitle: 'بوابة الأساتذة والإدارة',
+    email: 'البريد الإلكتروني',
+    password: 'كلمة المرور',
+    signIn: 'تسجيل الدخول',
+    signingIn: 'جارٍ الدخول...',
+    signOut: 'تسجيل الخروج',
+    studentBlocked:
+      'حسابات الطلبة مخصصة لتطبيق أندرويد Mon Campus فقط.',
+    authError: 'بيانات الدخول غير صحيحة أو الخادم غير متاح.',
+    loading: 'جارٍ التحميل...',
+    profTabSchedule: 'جدول أوقاتي',
+    adminTabUsers: 'المستخدمون والأدوار',
+    adminTabTimetable: 'جداول الأوقات',
+    createAccount: 'إنشاء حساب',
+    fullNameFr: 'الاسم بالفرنسية (FR)',
+    fullNameAr: 'الاسم الكامل (AR)',
+    role: 'الدور',
+    department: 'القسم',
+    group: 'الفوج',
+    studentCode: 'رقم التسجيل',
+    active: 'نشط',
+    disabled: 'معطل',
+    toggleStatus: 'تغيير الحالة',
+    addSlot: 'إضافة حصة',
+    course: 'المادة',
+    room: 'القاعة',
+    day: 'اليوم',
+    startTime: 'البداية',
+    endTime: 'النهاية',
+    type: 'النوع',
+    deactivate: 'تعطيل',
+    noEntries: 'لا توجد حصص مسجلة.',
+    roleStudent: 'طالب',
+    roleProfessor: 'أستاذ',
+    roleAdmin: 'إداري',
+    profUpcomingNotice:
+      'المرحلة 4 القادمة: إطلاق رمز الحضور QR وإلغاء الحصص مباشرة من هذه اللوحة.',
+  },
+} as const;
+
+export function formatMinute(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}

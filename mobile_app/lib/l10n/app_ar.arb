@@ -1,0 +1,20 @@
+{
+  "@@locale": "ar",
+  "appTitle": "Mon Campus",
+  "campusSubtitle": "كلية العلوم والتقنيات بسيدي بوزيد — فضاء الطالب",
+  "emailLabel": "البريد الإلكتروني الجامعي",
+  "passwordLabel": "كلمة المرور",
+  "signIn": "تسجيل الدخول",
+  "signOut": "تسجيل الخروج",
+  "studentOnlyError": "هذا التطبيق مخصص للطلبة فقط. يرجى استخدام البوابة الإلكترونية.",
+  "invalidCredentials": "بيانات الدخول غير صحيحة أو الخادم المحلي غير متاح.",
+  "timetableTab": "جدول الأوقات",
+  "profileTab": "الملف الشخصي",
+  "offlineBanner": "وضع عدم الاتصال — عرض آخر جدول أوقات تمت مزامنته.",
+  "noSchedule": "لا توجد حصص مسجلة لفوجك حالياً.",
+  "studentCodeLabel": "رقم التسجيل",
+  "departmentLabel": "القسم",
+  "groupLabel": "الفوج",
+  "languageLabel": "اللغة",
+  "retry": "إعادة المحاولة"
+}

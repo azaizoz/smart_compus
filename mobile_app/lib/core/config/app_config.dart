@@ -1,0 +1,22 @@
+class AppConfig {
+  static const String firebaseProjectId = 'mon-compus';
+
+  static const bool useEmulator = bool.fromEnvironment(
+    'USE_EMULATOR',
+    defaultValue: true,
+  );
+
+  // Android Emulator maps host localhost to 10.0.2.2
+  static const String emulatorHost = String.fromEnvironment(
+    'EMULATOR_HOST',
+    defaultValue: '10.0.2.2',
+  );
+
+  static const int authEmulatorPort = 9099;
+  static const int firestoreEmulatorPort = 8080;
+
+  static const String apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:4001/api',
+  );
+}
