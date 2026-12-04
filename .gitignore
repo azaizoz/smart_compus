@@ -1,0 +1,45 @@
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+*.env
+!*.env.example
+
+# Firebase & Google Cloud credentials (NEVER commit service account keys)
+*serviceAccount*.json
+*service-account*.json
+firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+
+# Node / Web / Backend
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Firebase Emulator & Debug logs
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+database-debug.log*
+
+# Flutter / Android
+mobile_app/.dart_tool/
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+mobile_app/.packages
+mobile_app/build/
+mobile_app/android/.gradle/
+mobile_app/android/local.properties
+mobile_app/android/app/debug/
+mobile_app/android/app/release/
+*.iml
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

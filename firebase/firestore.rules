@@ -1,0 +1,210 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isActive() {
+      return isSignedIn() && request.auth.token.isActive == true;
+    }
+
+    function hasRole(role) {
+      return isActive() && request.auth.token.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isProfessor() {
+      return hasRole('professor');
+    }
+
+    function isStudent() {
+      return hasRole('student');
+    }
+
+    function myUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // --- Default Deny ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Users & FCM Tokens ---
+    match /users/{uid} {
+      allow read: if isAdmin() || (isActive() && request.auth.uid == uid);
+      // Account creation/deletion & official fields are strictly managed by trusted backend
+      allow create, delete: if false;
+      allow update: if isActive()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['preferredLocale', 'updatedAt'])
+        && request.resource.data.preferredLocale in ['fr', 'ar'];
+
+      // Clients cannot directly read or write FCM token docs; backend Functions/API only
+      match /fcm_tokens/{tokenHash} {
+        allow read, write: if false;
+      }
+    }
+
+    // --- Academic Reference Collections ---
+    match /departments/{deptId} {
+      allow read: if isActive();
+      allow write: if false;
+    }
+
+    match /groups/{groupId} {
+      allow read: if isActive();
+      allow write: if false;
+    }
+
+    match /courses/{courseId} {
+      allow read: if isActive();
+      allow write: if false;
+    }
+
+    // --- Timetable & Class Cancellations ---
+    match /timetable_entries/{entryId} {
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.groupId == myUserData().groupId)
+        || (isProfessor() && resource.data.professorId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /class_cancellations/{cancellationId} {
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.groupId == myUserData().groupId)
+        || (isProfessor() && resource.data.professorId == request.auth.uid);
+      allow write: if false;
+
+      match /history/{eventId} {
+        allow read: if isAdmin()
+          || (isProfessor()
+              && get(/databases/$(database)/documents/class_cancellations/$(cancellationId)).data.professorId == request.auth.uid);
+        allow write: if false;
+      }
+    }
+
+    // --- Attendance (Zero Direct Client Writes) ---
+    match /attendance_sessions/{sessionId} {
+      allow read: if isAdmin()
+        || (isProfessor() && resource.data.professorId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /attendance_session_secrets/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /attendance_records/{recordId} {
+      allow read: if isAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || (isProfessor() && resource.data.professorId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // --- Digital Student ID Tokens (Server-Only) ---
+    match /digital_id_tokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    // --- Messaging ---
+    match /conversations/{conversationId} {
+      allow read: if isActive() && (request.auth.uid in resource.data.participantIds);
+      allow write: if false;
+
+      match /messages/{messageId} {
+        allow read: if isActive()
+          && (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds);
+        allow write: if false;
+      }
+    }
+
+    // --- Announcements & Academic Calendar ---
+    match /announcements/{announcementId} {
+      allow read: if isAdmin()
+        || (isActive() && resource.data.published == true && (
+             resource.data.targetScope == 'all'
+             || (resource.data.targetScope == 'department' && myUserData().departmentId in resource.data.targetIds)
+             || (resource.data.targetScope == 'group' && myUserData().groupId in resource.data.targetIds)
+           ));
+      allow write: if false;
+    }
+
+    match /academic_calendar/{eventId} {
+      allow read: if isAdmin() || (isActive() && resource.data.published == true);
+      allow write: if false;
+    }
+
+    // --- Student Personal Reminders ---
+    match /student_reminders/{reminderId} {
+      allow read: if isStudent() && resource.data.userId == request.auth.uid;
+      allow create: if isStudent()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 200;
+      allow update: if isStudent()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+      allow delete: if isStudent() && resource.data.userId == request.auth.uid;
+    }
+
+    // --- Support Tickets ---
+    match /support_tickets/{ticketId} {
+      allow read: if isAdmin() || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // --- Clubs & Venue Booking ---
+    match /clubs/{clubId} {
+      allow read: if isAdmin() || (isActive() && resource.data.isActive == true);
+      allow write: if false;
+    }
+
+    match /club_memberships/{membershipId} {
+      allow read: if isAdmin() || (isActive() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /club_event_requests/{requestId} {
+      allow read: if isAdmin() || (isActive() && resource.data.submittedBy == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /venue_reservations/{reservationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /venue_slot_locks/{lockId} {
+      allow read, write: if false;
+    }
+
+    match /published_club_events/{eventId} {
+      allow read: if isActive();
+      allow write: if false;
+    }
+
+    // --- FAQ Chatbot, Outbox & Audit ---
+    match /chatbot_kb/{kbId} {
+      allow read: if isAdmin() || (isActive() && resource.data.isPublished == true);
+      allow write: if false;
+    }
+
+    match /notification_outbox/{outboxId} {
+      allow read, write: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

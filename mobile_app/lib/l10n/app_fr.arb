@@ -1,0 +1,20 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Mon Campus",
+  "campusSubtitle": "FST Sidi Bouzid — Espace Étudiant",
+  "emailLabel": "Adresse e-mail universitaire",
+  "passwordLabel": "Mot de passe",
+  "signIn": "Se connecter",
+  "signOut": "Déconnexion",
+  "studentOnlyError": "Cette application est réservée aux étudiants. Veuillez utiliser le portail web.",
+  "invalidCredentials": "Identifiants invalides ou serveur local indisponible.",
+  "timetableTab": "Emploi du temps",
+  "profileTab": "Profil",
+  "offlineBanner": "Mode hors ligne — affichage du dernier emploi du temps synchronisé.",
+  "noSchedule": "Aucune séance programmée pour votre groupe.",
+  "studentCodeLabel": "Matricule",
+  "departmentLabel": "Département",
+  "groupLabel": "Groupe",
+  "languageLabel": "Langue",
+  "retry": "Réessayer"
+}

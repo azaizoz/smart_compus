@@ -1,0 +1,38 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../features/auth/auth_provider.dart';
+import '../features/auth/login_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/timetable/timetable_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authProvider);
+
+  return GoRouter(
+    initialLocation: '/timetable',
+    redirect: (context, state) {
+      final loggingIn = state.matchedLocation == '/login';
+      if (!authState.isAuthenticated) {
+        return loggingIn ? null : '/login';
+      }
+      if (loggingIn) {
+        return '/timetable';
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/timetable',
+        builder: (context, state) => const TimetableScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
+      ),
+    ],
+  );
+});
