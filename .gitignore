@@ -43,3 +43,5 @@ mobile_app/android/app/release/
 Thumbs.db
 .idea/
 .vscode/
+
+.demo-logs/
