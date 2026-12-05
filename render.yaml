@@ -27,7 +27,6 @@ services:
   - type: web
     name: mon-campus-admin
     env: static
-    plan: free
     rootDir: admin_web
     buildCommand: npm install --include=dev && npm run build
     staticPublishPath: ./dist
