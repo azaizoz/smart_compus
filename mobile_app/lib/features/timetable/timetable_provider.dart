@@ -7,12 +7,14 @@ final offlineCacheProvider = Provider<OfflineCache>((ref) => OfflineCache());
 
 class TimetableState {
   final List<TimetableEntry> entries;
+  final List<ClassCancellation> cancellations;
   final bool loading;
   final bool isOfflineFallback;
   final String? error;
 
   const TimetableState({
     this.entries = const [],
+    this.cancellations = const [],
     this.loading = false,
     this.isOfflineFallback = false,
     this.error,
@@ -33,7 +35,11 @@ class TimetableNotifier extends StateNotifier<TimetableState> {
       return;
     }
 
-    state = TimetableState(entries: state.entries, loading: true);
+    state = TimetableState(
+      entries: state.entries,
+      cancellations: state.cancellations,
+      loading: true,
+    );
     final cache = _ref.read(offlineCacheProvider);
 
     try {
@@ -44,13 +50,30 @@ class TimetableNotifier extends StateNotifier<TimetableState> {
           .map((e) => TimetableEntry.fromJson(e as Map<String, dynamic>))
           .toList();
 
+      List<ClassCancellation> cancellations = state.cancellations;
+      try {
+        final cancelData = await api.getJson('/cancellations');
+        final rawCancel = cancelData['cancellations'] as List<dynamic>? ?? [];
+        cancellations = rawCancel
+            .map((e) => ClassCancellation.fromJson(e as Map<String, dynamic>))
+            .toList();
+      } catch (_) {
+        cancellations = const [];
+      }
+
       await cache.saveTimetable(profile.uid, entries);
-      state = TimetableState(entries: entries, loading: false, isOfflineFallback: false);
+      state = TimetableState(
+        entries: entries,
+        cancellations: cancellations,
+        loading: false,
+        isOfflineFallback: false,
+      );
     } catch (err) {
       final cached = await cache.loadTimetable(profile.uid);
       if (cached.isNotEmpty) {
         state = TimetableState(
           entries: cached,
+          cancellations: state.cancellations,
           loading: false,
           isOfflineFallback: true,
         );

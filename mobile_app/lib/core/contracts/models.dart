@@ -128,6 +128,32 @@ class TimetableEntry {
   }
 }
 
+class ClassCancellation {
+  final String id;
+  final String timetableEntryId;
+  final String occurrenceDate;
+  final String reason;
+  final String courseCode;
+
+  const ClassCancellation({
+    required this.id,
+    required this.timetableEntryId,
+    required this.occurrenceDate,
+    required this.reason,
+    required this.courseCode,
+  });
+
+  factory ClassCancellation.fromJson(Map<String, dynamic> json) {
+    return ClassCancellation(
+      id: json['id'] as String,
+      timetableEntryId: json['timetableEntryId'] as String? ?? '',
+      occurrenceDate: json['occurrenceDate'] as String? ?? '',
+      reason: json['reason'] as String? ?? '',
+      courseCode: json['courseCode'] as String? ?? '',
+    );
+  }
+}
+
 // --- QR attendance (Phase 4) ---
 
 class AttendanceSession {

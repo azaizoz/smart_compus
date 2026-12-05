@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/contracts/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_provider.dart';
 import 'timetable_provider.dart';
@@ -28,6 +29,28 @@ class TimetableScreen extends ConsumerWidget {
       7: 'الأحد',
     };
     return (isAr ? ar[day] : fr[day]) ?? '';
+  }
+
+  String _todayStr() {
+    final now = DateTime.now();
+    final m = now.month.toString().padLeft(2, '0');
+    final d = now.day.toString().padLeft(2, '0');
+    return '${now.year}-$m-$d';
+  }
+
+  String _nextOccurrence(int dayOfWeek) {
+    final now = DateTime.now();
+    final base = DateTime(now.year, now.month, now.day);
+    for (var i = 0; i < 14; i++) {
+      final dt = base.add(Duration(days: i));
+      final js = dt.weekday;
+      if (js == dayOfWeek) {
+        final m = dt.month.toString().padLeft(2, '0');
+        final d = dt.day.toString().padLeft(2, '0');
+        return '${dt.year}-$m-$d';
+      }
+    }
+    return _todayStr();
   }
 
   @override
@@ -100,8 +123,18 @@ class TimetableScreen extends ConsumerWidget {
                     child: Center(child: Text(l10n.noSchedule)),
                   ),
                 ...state.entries.map((entry) {
+                  final next = _nextOccurrence(entry.dayOfWeek);
+                  ClassCancellation? cancelled;
+                  for (final c in state.cancellations) {
+                    if (c.timetableEntryId == entry.id && c.occurrenceDate == next) {
+                      cancelled = c;
+                      break;
+                    }
+                  }
+                  final cancelledToday = cancelled != null && cancelled.occurrenceDate == _todayStr();
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
+                    color: cancelled != null ? Colors.red.shade50 : null,
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Column(
@@ -144,18 +177,43 @@ class TimetableScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
+                          if (cancelled != null) ...[
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade100,
+                                border: Border.all(color: Colors.red.shade300),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                isAr
+                                    ? 'ملغاة في ${cancelled.occurrenceDate}${cancelled.reason.isNotEmpty ? ' — ${cancelled.reason}' : ''}'
+                                    : 'Annulée le ${cancelled.occurrenceDate}${cancelled.reason.isNotEmpty ? ' — ${cancelled.reason}' : ''}',
+                                style: TextStyle(
+                                  color: Colors.red.shade800,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
                           if (role == 'professor') ...[
                             const SizedBox(height: 12),
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton.icon(
-                                onPressed: () => context.push(
-                                  '/attendance/generate',
-                                  extra: entry,
-                                ),
+                                onPressed: cancelledToday
+                                    ? null
+                                    : () => context.push(
+                                          '/attendance/generate',
+                                          extra: entry,
+                                        ),
                                 icon: const Icon(Icons.qr_code_2),
                                 label: Text(
-                                  isAr ? 'إنشاء رمز QR للحضور' : 'Générer le QR de présence',
+                                  cancelledToday
+                                      ? (isAr ? 'الحصة ملغاة اليوم' : 'Séance annulée aujourd’hui')
+                                      : (isAr ? 'إنشاء رمز QR للحضور' : 'Générer le QR de présence'),
                                 ),
                               ),
                             ),
