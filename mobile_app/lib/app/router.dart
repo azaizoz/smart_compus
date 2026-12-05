@@ -8,6 +8,9 @@ import '../features/auth/login_screen.dart';
 import '../features/grades/grades_screen.dart';
 import '../features/ftouri/ftouri_screen.dart';
 import '../features/announcements/announcements_screen.dart';
+import '../features/chatbot/chatbot_screen.dart';
+import '../features/reminders/reminders_screen.dart';
+import '../features/support/support_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/timetable/timetable_screen.dart';
 
@@ -46,6 +49,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/announcements',
         builder: (context, state) => const AnnouncementsScreen(),
+      ),
+      GoRoute(
+        path: '/chatbot',
+        builder: (context, state) => const ChatbotScreen(),
+      ),
+      GoRoute(
+        path: '/reminders',
+        builder: (context, state) => const RemindersScreen(),
+      ),
+      GoRoute(
+        path: '/support',
+        builder: (context, state) => const SupportScreen(),
       ),
       GoRoute(
         path: '/profile',

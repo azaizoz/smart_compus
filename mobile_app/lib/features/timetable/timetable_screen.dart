@@ -63,33 +63,112 @@ class TimetableScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.timetableTab),
-        actions: [
-          if (role == 'student')
-            IconButton(
-              icon: const Icon(Icons.qr_code_scanner),
-              tooltip: isAr ? 'مسح رمز QR' : 'Scanner le QR',
-              onPressed: () => context.push('/attendance/scan'),
-            ),
-          IconButton(
-            icon: const Icon(Icons.campaign_outlined),
-            tooltip: isAr ? 'الإعلانات' : 'Annonces',
-            onPressed: () => context.push('/announcements'),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        currentIndex: 0,
+        selectedItemColor: Colors.indigo,
+        unselectedItemColor: Colors.grey,
+        showUnselectedLabels: true,
+        onTap: (index) {
+          if (index == 0) return;
+          if (index == 4) {
+            showModalBottomSheet<void>(
+              context: context,
+              builder: (sheetContext) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.campaign_outlined),
+                      title: Text(isAr ? 'الإعلانات' : 'Annonces'),
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        context.push('/announcements');
+                      },
+                    ),
+                    if (role == 'student')
+                      ListTile(
+                        leading: const Icon(Icons.checklist),
+                        title: Text(isAr ? 'التذكيرات' : 'Rappels'),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          context.push('/reminders');
+                        },
+                      ),
+                    if (role == 'student')
+                      ListTile(
+                        leading: const Icon(Icons.support_agent),
+                        title: Text(isAr ? 'الدعم' : 'Support'),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          context.push('/support');
+                        },
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.person_outline),
+                      title: Text(isAr ? 'الملف الشخصي' : 'Profil'),
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        context.go('/profile');
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+            return;
+          }
+          if (index == 1) {
+            if (role == 'student') {
+              context.push('/attendance/scan');
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(isAr
+                      ? 'اضغط على زر بدء الحضور QR في بطاقة الحصة'
+                      : 'Utilise le bouton QR de la séance'),
+                ),
+              );
+            }
+            return;
+          }
+          if (index == 2) {
+            context.push('/grades');
+            return;
+          }
+          if (index == 3) {
+            context.push('/ftouri');
+            return;
+          }
+        },
+        items: [
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.calendar_month),
+            label: isAr ? 'الجدول' : 'Emploi du temps',
           ),
-          IconButton(
-            icon: const Icon(Icons.restaurant),
-            tooltip: 'Ftouri',
-            onPressed: () => context.push('/ftouri'),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.qr_code_scanner),
+            label: isAr ? 'الحضور' : 'Présence',
           ),
-          IconButton(
+          BottomNavigationBarItem(
             icon: const Icon(Icons.school_outlined),
-            tooltip: isAr ? 'النتائج' : 'Notes',
-            onPressed: () => context.push('/grades'),
+            label: isAr ? 'النتائج' : 'Notes',
           ),
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.go('/profile'),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.restaurant),
+            label: 'Ftouri',
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.more_horiz),
+            label: isAr ? 'المزيد' : 'Plus',
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: isAr ? 'المساعد الذكي' : 'Assistant',
+        onPressed: () => context.push('/chatbot'),
+        child: const Icon(Icons.chat_bubble_outline),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(timetableProvider.notifier).loadTimetable(),
