@@ -127,3 +127,137 @@ class TimetableEntry {
     return '${fmt(startMinute)} - ${fmt(endMinute)}';
   }
 }
+
+// --- QR attendance (Phase 4) ---
+
+class AttendanceSession {
+  final String id;
+  final String timetableEntryId;
+  final String courseId;
+  final String courseCode;
+  final String courseTitleFr;
+  final String courseTitleAr;
+  final String professorId;
+  final String groupId;
+  final String roomLabel;
+  final String sessionType;
+  final String sessionDate;
+  final String status;
+  final int presentCount;
+
+  const AttendanceSession({
+    required this.id,
+    required this.timetableEntryId,
+    required this.courseId,
+    required this.courseCode,
+    required this.courseTitleFr,
+    required this.courseTitleAr,
+    required this.professorId,
+    required this.groupId,
+    required this.roomLabel,
+    required this.sessionType,
+    required this.sessionDate,
+    required this.status,
+    required this.presentCount,
+  });
+
+  factory AttendanceSession.fromJson(Map<String, dynamic> json) {
+    return AttendanceSession(
+      id: json['id'] as String,
+      timetableEntryId: json['timetableEntryId'] as String? ?? '',
+      courseId: json['courseId'] as String? ?? '',
+      courseCode: json['courseCode'] as String? ?? '',
+      courseTitleFr: json['courseTitleFr'] as String? ?? '',
+      courseTitleAr: json['courseTitleAr'] as String? ?? '',
+      professorId: json['professorId'] as String? ?? '',
+      groupId: json['groupId'] as String? ?? '',
+      roomLabel: json['roomLabel'] as String? ?? '',
+      sessionType: json['sessionType'] as String? ?? 'CM',
+      sessionDate: json['sessionDate'] as String? ?? '',
+      status: json['status'] as String? ?? 'open',
+      presentCount: (json['presentCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class AttendanceQr {
+  final String sessionId;
+  final String token;
+  final String code;
+  final int windowIndex;
+  final int expiresAtMs;
+  final int secondsLeft;
+  final int presentCount;
+
+  const AttendanceQr({
+    required this.sessionId,
+    required this.token,
+    required this.code,
+    required this.windowIndex,
+    required this.expiresAtMs,
+    required this.secondsLeft,
+    required this.presentCount,
+  });
+
+  factory AttendanceQr.fromJson(Map<String, dynamic> json) {
+    return AttendanceQr(
+      sessionId: json['sessionId'] as String,
+      token: json['token'] as String,
+      code: json['code'] as String,
+      windowIndex: (json['windowIndex'] as num).toInt(),
+      expiresAtMs: (json['expiresAtMs'] as num).toInt(),
+      secondsLeft: (json['secondsLeft'] as num).toInt(),
+      presentCount: (json['presentCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class PresentStudent {
+  final String studentId;
+  final String? studentCode;
+  final String studentFullNameFr;
+  final int scannedAtMs;
+
+  const PresentStudent({
+    required this.studentId,
+    required this.studentCode,
+    required this.studentFullNameFr,
+    required this.scannedAtMs,
+  });
+
+  factory PresentStudent.fromJson(Map<String, dynamic> json) {
+    return PresentStudent(
+      studentId: json['studentId'] as String,
+      studentCode: json['studentCode'] as String?,
+      studentFullNameFr: json['studentFullNameFr'] as String? ?? '',
+      scannedAtMs: (json['scannedAtMs'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class AttendanceScanResult {
+  final String result;
+  final String message;
+  final String? courseCode;
+  final String? courseTitleFr;
+  final String? courseTitleAr;
+
+  const AttendanceScanResult({
+    required this.result,
+    required this.message,
+    this.courseCode,
+    this.courseTitleFr,
+    this.courseTitleAr,
+  });
+
+  factory AttendanceScanResult.fromJson(Map<String, dynamic> json) {
+    final session = json['session'] as Map<String, dynamic>?;
+    return AttendanceScanResult(
+      result: json['result'] as String? ?? 'invalide',
+      message: json['message'] as String? ?? '',
+      courseCode: session?['courseCode'] as String?,
+      courseTitleFr: session?['courseTitleFr'] as String?,
+      courseTitleAr: session?['courseTitleAr'] as String?,
+    );
+  }
+}

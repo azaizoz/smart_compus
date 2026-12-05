@@ -75,7 +75,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final data = await api.getJson('/me');
       final profile = StudentProfile.fromMeResponse(data);
 
-      if (profile.role != 'student') {
+      // Professors also use the app now, to generate QR attendance codes
+      // (Phase 4). Only admins stay on the web dashboard.
+      if (profile.role != 'student' && profile.role != 'professor') {
         await FirebaseAuth.instance.signOut();
         state = const AuthState(
           loading: false,

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../core/contracts/models.dart';
+import '../features/attendance/qr_generator_screen.dart';
+import '../features/attendance/qr_scanner_screen.dart';
 import '../features/auth/auth_provider.dart';
 import '../features/auth/login_screen.dart';
 import '../features/profile/profile_screen.dart';
@@ -32,6 +35,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/attendance/scan',
+        builder: (context, state) => const QrScannerScreen(),
+      ),
+      GoRoute(
+        path: '/attendance/generate',
+        builder: (context, state) {
+          final entry = state.extra as TimetableEntry?;
+          if (entry == null) return const TimetableScreen();
+          return QrGeneratorScreen(entry: entry);
+        },
       ),
     ],
   );

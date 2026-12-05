@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { academicsRouter } from './routes/academics.js';
 import { adminUsersRouter } from './routes/adminUsers.js';
+import { attendanceRouter } from './routes/attendance.js';
 import { meRouter } from './routes/me.js';
 
 export function createApp() {
@@ -29,6 +30,7 @@ export function createApp() {
   app.use('/api/me', meRouter);
   app.use('/api/admin/users', adminUsersRouter);
   app.use('/api', academicsRouter);
+  app.use('/api', attendanceRouter);
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = err instanceof Error ? err.message : 'Internal server error';

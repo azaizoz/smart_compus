@@ -21,6 +21,15 @@ class ApiClient {
     return _decode(res);
   }
 
+  Future<Map<String, dynamic>> postJson(String path, Map<String, dynamic> body) async {
+    final headers = await _authHeaders();
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}$path');
+    final res = await http
+        .post(uri, headers: headers, body: jsonEncode(body))
+        .timeout(const Duration(seconds: 10));
+    return _decode(res);
+  }
+
   Future<Map<String, dynamic>> patchJson(String path, Map<String, dynamic> body) async {
     final headers = await _authHeaders();
     final uri = Uri.parse('${AppConfig.apiBaseUrl}$path');

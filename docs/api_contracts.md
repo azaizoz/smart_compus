@@ -108,9 +108,37 @@ Admin-only timetable management. Validates `courseId`, `groupId`, `dayOfWeek` (`
 
 ---
 
-## 4. Planned Phase 4+ Endpoints (Contract Placeholders)
+## 4. QR Attendance (Phase 4 — Implemented in `aziz`)
 
-- `POST /api/attendance/sessions` · `GET /api/attendance/sessions/:id/qr` · `POST /api/attendance/scan` · `POST /api/attendance/sessions/:id/close`
+Signed, short-lived QR tokens. One session per timetable entry + date (`YYYY-MM-DD`, `Africa/Tunis`). The QR payload is `MC1:<sessionId>:<windowIndex>:<code6>:<sig16>`, HMAC-SHA256 signed with `QR_MASTER_SECRET_V1`, rotating every 60 s. Manual entry of the displayed `FACNA-XXXXXX` code is accepted as a fallback and resolved server-side against the student's own group. Scan outcomes: `ok` / `deja` / `expire` / `invalide` (same vocabulary as Amine's `marquerPresence`, now enforced by the backend and persisted in Firestore instead of memory).
+
+### `POST /api/attendance/sessions` (professor)
+Opens (or reopens, returning the existing open session) an attendance session for one of the professor's own timetable entries.
+- **Body:** `{ "timetableEntryId": "string", "sessionDate": "YYYY-MM-DD" (optional, defaults to today) }`
+- **Response `201`** (or `200` with `alreadyOpen: true`): `{ "session": { "id", "courseCode", "groupId", "roomLabel", "sessionDate", "status": "open", "presentCount": 0, ... }, "alreadyOpen": false }`
+
+### `GET /api/attendance/sessions` (professor: own, admin: all)
+Recent sessions, newest first (limit 20). **Response `200`:** `{ "sessions": [...] }`
+
+### `GET /api/attendance/sessions/:id` (professor owner / admin)
+Session plus the present students, newest scan first. **Response `200`:** `{ "session": {...}, "present": [{ "studentId", "studentCode", "studentFullNameFr", "scannedAt", "scannedAtMs" }] }`
+
+### `GET /api/attendance/sessions/:id/qr` (professor owner / admin)
+Current signed token; rotates the code when the 60 s window has elapsed.
+- **Response `200`:** `{ "sessionId", "token": "MC1:...", "code": "FACNA-123456", "windowIndex", "expiresAtMs", "secondsLeft", "presentCount", "status": "open" }`
+- **Response `410`:** session closed (`SESSION_CLOSED`).
+
+### `POST /api/attendance/scan` (student)
+Marks the student's presence. The record id is `<sessionId>_<studentUid>`, so a second scan is `deja`, not a duplicate row.
+- **Body:** `{ "token": "MC1:... (scanned) | FACNA-123456 (typed)" }`
+- **Response `200`:** `{ "result": "ok" | "deja" | "expire" | "invalide", "message", "session": { "id", "courseCode", "courseTitleFr", "courseTitleAr", "sessionDate" } | null, "scannedAtMs"? }`
+- **Response `403`:** student is not in the session's group (`NOT_ENROLLED`).
+
+### `POST /api/attendance/sessions/:id/close` (professor owner / admin)
+Closes the session; later scans return `expire`. **Response `200`:** `{ "session": {..., "status": "closed" } }`
+
+## 5. Planned Phase 4+ Endpoints (Contract Placeholders)
+
 - `POST /api/timetable/:entryId/cancel` · `POST /api/timetable/:entryId/restore`
 - `GET /api/conversations` · `POST /api/conversations/messages` · `POST /api/conversations/:id/read`
 - `POST /api/chatbot/ask` · `POST /api/tickets` · `POST /api/clubs/requests` · `POST /api/digital-id/token`

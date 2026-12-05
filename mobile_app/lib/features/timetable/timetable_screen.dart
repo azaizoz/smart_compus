@@ -35,11 +35,18 @@ class TimetableScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(timetableProvider);
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
+    final role = ref.watch(authProvider).profile?.role;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.timetableTab),
         actions: [
+          if (role == 'student')
+            IconButton(
+              icon: const Icon(Icons.qr_code_scanner),
+              tooltip: isAr ? 'مسح رمز QR' : 'Scanner le QR',
+              onPressed: () => context.push('/attendance/scan'),
+            ),
           IconButton(
             icon: const Icon(Icons.person_outline),
             onPressed: () => context.go('/profile'),
@@ -137,6 +144,22 @@ class TimetableScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
+                          if (role == 'professor') ...[
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton.icon(
+                                onPressed: () => context.push(
+                                  '/attendance/generate',
+                                  extra: entry,
+                                ),
+                                icon: const Icon(Icons.qr_code_2),
+                                label: Text(
+                                  isAr ? 'إنشاء رمز QR للحضور' : 'Générer le QR de présence',
+                                ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
