@@ -208,6 +208,44 @@ class Grade {
   }
 }
 
+class FtouriTransaction {
+  final String id;
+  final String type;
+  final int quantity;
+  final double? amountDt;
+  final String? fromName;
+  final String? toName;
+  final String? code;
+  final String status;
+  final String? createdAt;
+
+  const FtouriTransaction({
+    required this.id,
+    required this.type,
+    required this.quantity,
+    required this.amountDt,
+    required this.fromName,
+    required this.toName,
+    required this.code,
+    required this.status,
+    required this.createdAt,
+  });
+
+  factory FtouriTransaction.fromJson(Map<String, dynamic> json) {
+    return FtouriTransaction(
+      id: json['id'] as String? ?? '',
+      type: json['type'] as String? ?? '',
+      quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+      amountDt: (json['amountDt'] as num?)?.toDouble(),
+      fromName: json['fromName'] as String?,
+      toName: json['toName'] as String?,
+      code: json['code'] as String?,
+      status: json['status'] as String? ?? '',
+      createdAt: json['createdAt'] as String?,
+    );
+  }
+}
+
 // --- QR attendance (Phase 4) ---
 
 class AttendanceSession {
