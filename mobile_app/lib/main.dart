@@ -19,6 +19,9 @@ Future<void> main() async {
   );
 
   if (AppConfig.useEmulator) {
+    await FirebaseAuth.instance.setSettings(
+      appVerificationDisabledForTesting: true,
+    );
     await FirebaseAuth.instance.useAuthEmulator(
       AppConfig.emulatorHost,
       AppConfig.authEmulatorPort,

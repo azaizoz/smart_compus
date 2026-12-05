@@ -6,7 +6,7 @@
   "passwordLabel": "Mot de passe",
   "signIn": "Se connecter",
   "signOut": "Déconnexion",
-  "studentOnlyError": "Cette application est réservée aux étudiants. Veuillez utiliser le portail web.",
+  "studentOnlyError": "Cette application est réservée aux étudiants et aux enseignants. Veuillez utiliser le portail web.",
   "invalidCredentials": "Identifiants invalides ou serveur local indisponible.",
   "timetableTab": "Emploi du temps",
   "profileTab": "Profil",

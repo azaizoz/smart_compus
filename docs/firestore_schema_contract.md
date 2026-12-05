@@ -19,9 +19,20 @@
 6. `audit_logs/{logId}`
    - `action`, `actorId`, `actorRole`, `targetCollection`, `targetId`, `summary`, `metadata`, `createdAt`
 
+## Phase 4 Active Collections — QR Attendance (implemented in `aziz`)
+
+7. `attendance_sessions/{sessionId}`
+   - `timetableEntryId`, `courseId`, `courseCode`, `courseTitleFr`, `courseTitleAr`, `professorId`, `professorNameFr`, `professorNameAr`, `groupId`, `roomLabel`, `sessionType`, `semester`, `sessionDate` (`YYYY-MM-DD`), `dayOfWeek`, `startMinute`, `endMinute`, `status` (`open` | `closed`), `presentCount`, `startedAt`, `closedAt`, `createdAt`, `updatedAt`
+   - Read (rules): admin, or the owning professor. Write: backend only.
+8. `attendance_session_secrets/{sessionId}`
+   - `sessionId`, `windowIndex`, `code6` (current 6-digit code), `previousCode6`, `previousWindowIndex`, `expiresAtMs`, `updatedAt`
+   - Server-only: Firestore rules deny ALL client read/write. The master secret `QR_MASTER_SECRET_V1` itself is never stored here (backend env only).
+9. `attendance_records/{sessionId}_{studentUid}`
+   - `sessionId`, `studentId`, `studentCode`, `studentFullNameFr`, `studentFullNameAr`, `professorId`, `courseId`, `courseCode`, `groupId`, `sessionDate`, `windowIndex`, `scannedAt`, `scannedAtMs`, `status` (`present`)
+   - Read (rules): admin, the student themself, or the owning professor. Write: backend only. The deterministic doc id enforces one record per student per session.
+
 ## Reserved Collections (Locked by Default-Deny Rules Until Later Phases)
 
-- `attendance_sessions`, `attendance_session_secrets`, `attendance_records`
 - `class_cancellations` (+ `history` subcollection)
 - `conversations` (+ `messages` subcollection)
 - `announcements`, `academic_calendar`, `student_reminders`

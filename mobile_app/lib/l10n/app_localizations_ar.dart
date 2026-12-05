@@ -29,7 +29,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentOnlyError =>
-      'هذا التطبيق مخصص للطلبة فقط. يرجى استخدام البوابة الإلكترونية.';
+      'هذا التطبيق مخصص للطلبة والأساتذة فقط. يرجى استخدام البوابة الإلكترونية.';
 
   @override
   String get invalidCredentials =>

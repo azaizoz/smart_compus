@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Calendar, Plus, Trash2, Users } from 'lucide-react';
+import { Calendar, LifeBuoy, Megaphone, Plus, Trash2, Users, UtensilsCrossed } from 'lucide-react';
 import {
   Course,
   Department,
@@ -10,6 +10,9 @@ import {
 } from '../../contracts/types';
 import { DAYS_LABEL, formatMinute, Locale, T } from '../../i18n/translations';
 import { apiRequest } from '../../services/apiClient';
+import { FtouriSection } from './FtouriSection';
+import { AnnouncementsSection } from './AnnouncementsSection';
+import { SupportSection } from './SupportSection';
 
 interface AdminDashboardProps {
   locale: Locale;
@@ -22,7 +25,7 @@ function parseTimeToMinutes(hhmm: string): number {
 
 export function AdminDashboard({ locale }: AdminDashboardProps) {
   const t = T[locale];
-  const [tab, setTab] = useState<'users' | 'timetable'>('users');
+  const [tab, setTab] = useState<'users' | 'timetable' | 'ftouri' | 'announcements' | 'support'>('users');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -181,6 +184,42 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
         >
           <Calendar className="h-4 w-4" />
           {t.adminTabTimetable}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('ftouri')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+            tab === 'ftouri'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 border border-slate-200'
+          }`}
+        >
+          <UtensilsCrossed className="h-4 w-4" />
+          Ftouri
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('announcements')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+            tab === 'announcements'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 border border-slate-200'
+          }`}
+        >
+          <Megaphone className="h-4 w-4" />
+          {locale === 'ar' ? 'الإعلانات' : 'Annonces'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('support')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+            tab === 'support'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 border border-slate-200'
+          }`}
+        >
+          <LifeBuoy className="h-4 w-4" />
+          {locale === 'ar' ? 'الدعم' : 'Support'}
         </button>
       </div>
 
@@ -466,6 +505,10 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
           </div>
         </div>
       )}
+
+      {tab === 'ftouri' && <FtouriSection locale={locale} />}
+      {tab === 'announcements' && <AnnouncementsSection locale={locale} />}
+      {tab === 'support' && <SupportSection locale={locale} />}
     </div>
   );
 }

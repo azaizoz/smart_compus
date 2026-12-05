@@ -28,7 +28,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get studentOnlyError =>
-      'Cette application est réservée aux étudiants. Veuillez utiliser le portail web.';
+      'Cette application est réservée aux étudiants et aux enseignants. Veuillez utiliser le portail web.';
 
   @override
   String get invalidCredentials =>
