@@ -7,6 +7,7 @@ import { adminUsersRouter } from './routes/adminUsers.js';
 import { attendanceRouter } from './routes/attendance.js';
 import { cancellationsRouter } from './routes/cancellations.js';
 import { gradesRouter } from './routes/grades.js';
+import { announcementsRouter } from './routes/announcements.js';
 import { ftouriRouter } from './routes/ftouri.js';
 import { meRouter } from './routes/me.js';
 
@@ -36,6 +37,7 @@ export function createApp() {
   app.use('/api', attendanceRouter);
   app.use('/api', cancellationsRouter);
   app.use('/api', gradesRouter);
+  app.use('/api', announcementsRouter);
   app.use('/api', ftouriRouter);
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
