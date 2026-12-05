@@ -39,6 +39,15 @@ class ApiClient {
     return _decode(res);
   }
 
+  Future<Map<String, dynamic>> deleteJson(String path) async {
+    final headers = await _authHeaders();
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}$path');
+    final res = await http
+        .delete(uri, headers: headers)
+        .timeout(const Duration(seconds: 10));
+    return _decode(res);
+  }
+
   Future<Map<String, String>> _authHeaders() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {

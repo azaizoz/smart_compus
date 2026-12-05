@@ -287,6 +287,76 @@ class Announcement {
   }
 }
 
+class Reminder {
+  final String id;
+  final String userId;
+  final String title;
+  final String? notes;
+  final String? dueDate;
+  final bool done;
+  final String? createdAt;
+
+  const Reminder({
+    required this.id,
+    required this.userId,
+    required this.title,
+    required this.notes,
+    required this.dueDate,
+    required this.done,
+    required this.createdAt,
+  });
+
+  factory Reminder.fromJson(Map<String, dynamic> json) {
+    return Reminder(
+      id: json['id'] as String? ?? '',
+      userId: json['userId'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      notes: json['notes'] as String?,
+      dueDate: json['dueDate'] as String?,
+      done: json['done'] as bool? ?? false,
+      createdAt: json['createdAt'] as String?,
+    );
+  }
+}
+
+class SupportTicket {
+  final String id;
+  final String studentId;
+  final String studentName;
+  final String subject;
+  final String message;
+  final String status;
+  final String? adminReply;
+  final String? createdAt;
+  final String? closedAt;
+
+  const SupportTicket({
+    required this.id,
+    required this.studentId,
+    required this.studentName,
+    required this.subject,
+    required this.message,
+    required this.status,
+    required this.adminReply,
+    required this.createdAt,
+    required this.closedAt,
+  });
+
+  factory SupportTicket.fromJson(Map<String, dynamic> json) {
+    return SupportTicket(
+      id: json['id'] as String? ?? '',
+      studentId: json['studentId'] as String? ?? '',
+      studentName: json['studentName'] as String? ?? '',
+      subject: json['subject'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+      status: json['status'] as String? ?? 'open',
+      adminReply: json['adminReply'] as String?,
+      createdAt: json['createdAt'] as String?,
+      closedAt: json['closedAt'] as String?,
+    );
+  }
+}
+
 // --- QR attendance (Phase 4) ---
 
 class AttendanceSession {
