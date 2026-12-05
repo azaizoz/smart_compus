@@ -4,6 +4,8 @@
  */
 import { FieldValue } from 'firebase-admin/firestore';
 import { adminAuth, adminDb } from '../config/firebase.js';
+import { seedTimetables } from './seedTimetables.js';
+import { seedFaculty } from './seedFaculty.js';
 
 interface SeedAccount {
   uid: string;
@@ -177,6 +179,8 @@ export async function seedEmulator() {
     createdAt: FieldValue.serverTimestamp(),
   });
 
+  await seedFaculty();
+  await seedTimetables();
   for (const acc of SEED_ACCOUNTS) {
     await upsertSeedUser(acc);
   }
