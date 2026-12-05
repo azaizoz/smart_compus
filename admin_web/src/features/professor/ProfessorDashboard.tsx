@@ -3,6 +3,7 @@ import { Calendar, Clock, MapPin } from 'lucide-react';
 import { TimetableEntry, UserProfile } from '../../contracts/types';
 import { DAYS_LABEL, formatMinute, Locale, T } from '../../i18n/translations';
 import { apiRequest } from '../../services/apiClient';
+import { AttendanceQrView } from './AttendanceQrView';
 
 interface ProfessorDashboardProps {
   locale: Locale;
@@ -14,6 +15,7 @@ export function ProfessorDashboard({ locale, profile }: ProfessorDashboardProps)
   const [entries, setEntries] = useState<TimetableEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,6 +35,19 @@ export function ProfessorDashboard({ locale, profile }: ProfessorDashboardProps)
     };
   }, []);
 
+  async function openSession(timetableEntryId: string) {
+    try {
+      const res = await apiRequest<{ session: { id: string } }>('/attendance/sessions', {
+        method: 'POST',
+        body: JSON.stringify({ timetableEntryId }),
+      });
+      setActiveSessionId(res.session.id);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error');
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="rounded-xl bg-indigo-50 border border-indigo-200 p-4 flex items-center justify-between gap-4">
@@ -46,6 +61,10 @@ export function ProfessorDashboard({ locale, profile }: ProfessorDashboardProps)
           {t.roleProfessor}
         </span>
       </div>
+
+      {activeSessionId && (
+        <AttendanceQrView sessionId={activeSessionId} onClosed={() => setActiveSessionId(null)} />
+      )}
 
       <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-4">
@@ -91,6 +110,13 @@ export function ProfessorDashboard({ locale, profile }: ProfessorDashboardProps)
                   {entry.roomLabel}
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={() => openSession(entry.id)}
+                className="mt-2 rounded-lg bg-indigo-600 text-white px-3 py-1.5 text-xs font-medium self-start"
+              >
+                بدء الحضور QR
+              </button>
             </div>
           ))}
         </div>
