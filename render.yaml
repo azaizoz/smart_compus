@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: mon-campus-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: USE_EMULATOR
+        value: "false"
+      - key: FIREBASE_PROJECT_ID
+        value: mon-compus
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CORS_ORIGIN
+        value: https://mon-campus-admin.onrender.com
+      - key: QR_MASTER_SECRET_V1
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+  - type: web
+    name: mon-campus-admin
+    env: static
+    plan: free
+    rootDir: admin_web
+    buildCommand: npm install --include=dev && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_USE_EMULATOR
+        value: "false"
+      - key: VITE_FIREBASE_PROJECT_ID
+        value: mon-compus
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        value: mon-compus.firebaseapp.com
+      - key: VITE_API_BASE_URL
+        value: https://mon-campus-backend.onrender.com/api
+      - key: VITE_FIREBASE_API_KEY
+        sync: false

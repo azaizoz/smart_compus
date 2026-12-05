@@ -19,4 +19,21 @@ class AppConfig {
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:4001/api',
   );
+
+  // Real Firebase client keys (production APK). Defaults are the local
+  // emulator demo values; override with --dart-define for a release build.
+  static const String firebaseApiKey = String.fromEnvironment(
+    'FIREBASE_API_KEY',
+    defaultValue: 'demo-api-key-local-emulator',
+  );
+
+  static const String firebaseAppId = String.fromEnvironment(
+    'FIREBASE_APP_ID',
+    defaultValue: '1:000000000000:android:moncampuslocal',
+  );
+
+  static const String firebaseMessagingSenderId = String.fromEnvironment(
+    'FIREBASE_MESSAGING_SENDER_ID',
+    defaultValue: '000000000000',
+  );
 }
