@@ -109,6 +109,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // --- Grades (Server-Only: backend API enforces published + ownership) ---
+    match /grades/{gradeId} {
+      allow read, write: if false;
+    }
+
     // --- Digital Student ID Tokens (Server-Only) ---
     match /digital_id_tokens/{tokenHash} {
       allow read, write: if false;
