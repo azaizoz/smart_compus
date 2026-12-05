@@ -171,6 +171,15 @@ attendanceRouter.post('/attendance/sessions', requireRole('professor'), async (r
 
     const sessionDate = parsed.data.sessionDate ?? todayInTunis();
 
+    const cancellationSnap = await adminDb
+      .collection('class_cancellations')
+      .doc(`${parsed.data.timetableEntryId}_${sessionDate}`)
+      .get();
+    if (cancellationSnap.exists && cancellationSnap.data()?.isActive === true) {
+      res.status(409).json({ error: 'CLASS_CANCELLED', message: 'This class is cancelled on this date.' });
+      return;
+    }
+
     // One open session per entry + date: reopening returns the existing one.
     const existingSnap = await adminDb
       .collection('attendance_sessions')
