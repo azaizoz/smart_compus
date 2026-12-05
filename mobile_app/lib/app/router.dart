@@ -5,6 +5,7 @@ import '../features/attendance/qr_generator_screen.dart';
 import '../features/attendance/qr_scanner_screen.dart';
 import '../features/auth/auth_provider.dart';
 import '../features/auth/login_screen.dart';
+import '../features/grades/grades_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/timetable/timetable_screen.dart';
 
@@ -31,6 +32,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/timetable',
         builder: (context, state) => const TimetableScreen(),
+      ),
+      GoRoute(
+        path: '/grades',
+        builder: (context, state) => const GradesScreen(),
       ),
       GoRoute(
         path: '/profile',

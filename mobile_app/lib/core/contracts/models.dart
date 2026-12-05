@@ -154,6 +154,60 @@ class ClassCancellation {
   }
 }
 
+class Grade {
+  final String id;
+  final String courseId;
+  final String courseCode;
+  final String courseTitleFr;
+  final String courseTitleAr;
+  final String studentId;
+  final String studentFullNameFr;
+  final String groupId;
+  final String semester;
+  final double? tp;
+  final double? ds;
+  final double? examen;
+  final double? average;
+  final bool published;
+
+  const Grade({
+    required this.id,
+    required this.courseId,
+    required this.courseCode,
+    required this.courseTitleFr,
+    required this.courseTitleAr,
+    required this.studentId,
+    required this.studentFullNameFr,
+    required this.groupId,
+    required this.semester,
+    required this.tp,
+    required this.ds,
+    required this.examen,
+    required this.average,
+    required this.published,
+  });
+
+  factory Grade.fromJson(Map<String, dynamic> json) {
+    double? numOrNull(dynamic v) => v == null ? null : (v as num).toDouble();
+    return Grade(
+      id: json['id'] as String,
+      courseId: json['courseId'] as String? ?? '',
+      courseCode: json['courseCode'] as String? ?? '',
+      courseTitleFr: json['courseTitleFr'] as String? ?? '',
+      courseTitleAr: json['courseTitleAr'] as String? ?? '',
+      studentId: json['studentId'] as String? ?? '',
+      studentFullNameFr: json['studentFullNameFr'] as String? ?? '',
+      groupId: json['groupId'] as String? ?? '',
+      semester: json['semester'] as String? ?? '',
+      tp: numOrNull(json['tp']),
+      ds: numOrNull(json['ds']),
+      examen: numOrNull(json['examen']),
+      average: numOrNull(json['average']),
+      published: json['published'] as bool? ?? false,
+    );
+  }
+}
+
 // --- QR attendance (Phase 4) ---
 
 class AttendanceSession {
