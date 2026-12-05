@@ -71,6 +71,11 @@ class TimetableScreen extends ConsumerWidget {
               onPressed: () => context.push('/attendance/scan'),
             ),
           IconButton(
+            icon: const Icon(Icons.campaign_outlined),
+            tooltip: isAr ? 'الإعلانات' : 'Annonces',
+            onPressed: () => context.push('/announcements'),
+          ),
+          IconButton(
             icon: const Icon(Icons.restaurant),
             tooltip: 'Ftouri',
             onPressed: () => context.push('/ftouri'),

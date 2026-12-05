@@ -7,6 +7,7 @@ import '../features/auth/auth_provider.dart';
 import '../features/auth/login_screen.dart';
 import '../features/grades/grades_screen.dart';
 import '../features/ftouri/ftouri_screen.dart';
+import '../features/announcements/announcements_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/timetable/timetable_screen.dart';
 
@@ -41,6 +42,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/ftouri',
         builder: (context, state) => const FtouriScreen(),
+      ),
+      GoRoute(
+        path: '/announcements',
+        builder: (context, state) => const AnnouncementsScreen(),
       ),
       GoRoute(
         path: '/profile',

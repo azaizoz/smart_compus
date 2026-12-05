@@ -246,6 +246,47 @@ class FtouriTransaction {
   }
 }
 
+class Announcement {
+  final String id;
+  final String titleFr;
+  final String titleAr;
+  final String bodyFr;
+  final String bodyAr;
+  final String targetScope;
+  final List<String> targetIds;
+  final bool published;
+  final String createdByName;
+  final String? createdAt;
+
+  const Announcement({
+    required this.id,
+    required this.titleFr,
+    required this.titleAr,
+    required this.bodyFr,
+    required this.bodyAr,
+    required this.targetScope,
+    required this.targetIds,
+    required this.published,
+    required this.createdByName,
+    required this.createdAt,
+  });
+
+  factory Announcement.fromJson(Map<String, dynamic> json) {
+    return Announcement(
+      id: json['id'] as String? ?? '',
+      titleFr: json['titleFr'] as String? ?? '',
+      titleAr: json['titleAr'] as String? ?? '',
+      bodyFr: json['bodyFr'] as String? ?? '',
+      bodyAr: json['bodyAr'] as String? ?? '',
+      targetScope: json['targetScope'] as String? ?? 'all',
+      targetIds: (json['targetIds'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+      published: json['published'] as bool? ?? false,
+      createdByName: json['createdByName'] as String? ?? '',
+      createdAt: json['createdAt'] as String?,
+    );
+  }
+}
+
 // --- QR attendance (Phase 4) ---
 
 class AttendanceSession {
