@@ -10,6 +10,8 @@ const EnvSchema = z.object({
   // Master secret used to derive per-session QR keys. No default on purpose:
   // it must come from backend/.env (never from Git).
   QR_MASTER_SECRET_V1: z.string().min(32, 'QR_MASTER_SECRET_V1 must be at least 32 characters'),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default('gemini-3.5-flash-lite'),
 });
 
 export const env = EnvSchema.parse(process.env);

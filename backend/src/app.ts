@@ -8,8 +8,11 @@ import { attendanceRouter } from './routes/attendance.js';
 import { cancellationsRouter } from './routes/cancellations.js';
 import { gradesRouter } from './routes/grades.js';
 import { announcementsRouter } from './routes/announcements.js';
+import { remindersRouter } from './routes/reminders.js';
+import { supportRouter } from './routes/support.js';
 import { ftouriRouter } from './routes/ftouri.js';
 import { meRouter } from './routes/me.js';
+import { chatbotRouter } from './routes/chatbot';
 
 export function createApp() {
   const app = express();
@@ -38,7 +41,10 @@ export function createApp() {
   app.use('/api', cancellationsRouter);
   app.use('/api', gradesRouter);
   app.use('/api', announcementsRouter);
+  app.use('/api', remindersRouter);
+  app.use('/api', supportRouter);
   app.use('/api', ftouriRouter);
+app.use('/api', chatbotRouter);
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = err instanceof Error ? err.message : 'Internal server error';
