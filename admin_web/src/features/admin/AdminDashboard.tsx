@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Calendar, Plus, Trash2, Users } from 'lucide-react';
+import { Calendar, Plus, Trash2, Users, UtensilsCrossed } from 'lucide-react';
 import {
   Course,
   Department,
@@ -10,6 +10,7 @@ import {
 } from '../../contracts/types';
 import { DAYS_LABEL, formatMinute, Locale, T } from '../../i18n/translations';
 import { apiRequest } from '../../services/apiClient';
+import { FtouriSection } from './FtouriSection';
 
 interface AdminDashboardProps {
   locale: Locale;
@@ -22,7 +23,7 @@ function parseTimeToMinutes(hhmm: string): number {
 
 export function AdminDashboard({ locale }: AdminDashboardProps) {
   const t = T[locale];
-  const [tab, setTab] = useState<'users' | 'timetable'>('users');
+  const [tab, setTab] = useState<'users' | 'timetable' | 'ftouri'>('users');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -181,6 +182,18 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
         >
           <Calendar className="h-4 w-4" />
           {t.adminTabTimetable}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('ftouri')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+            tab === 'ftouri'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 border border-slate-200'
+          }`}
+        >
+          <UtensilsCrossed className="h-4 w-4" />
+          Ftouri
         </button>
       </div>
 
@@ -466,6 +479,8 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
           </div>
         </div>
       )}
+
+      {tab === 'ftouri' && <FtouriSection locale={locale} />}
     </div>
   );
 }
