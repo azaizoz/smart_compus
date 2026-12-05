@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Calendar, Plus, Trash2, Users, UtensilsCrossed } from 'lucide-react';
+import { Calendar, Megaphone, Plus, Trash2, Users, UtensilsCrossed } from 'lucide-react';
 import {
   Course,
   Department,
@@ -11,6 +11,7 @@ import {
 import { DAYS_LABEL, formatMinute, Locale, T } from '../../i18n/translations';
 import { apiRequest } from '../../services/apiClient';
 import { FtouriSection } from './FtouriSection';
+import { AnnouncementsSection } from './AnnouncementsSection';
 
 interface AdminDashboardProps {
   locale: Locale;
@@ -23,7 +24,7 @@ function parseTimeToMinutes(hhmm: string): number {
 
 export function AdminDashboard({ locale }: AdminDashboardProps) {
   const t = T[locale];
-  const [tab, setTab] = useState<'users' | 'timetable' | 'ftouri'>('users');
+  const [tab, setTab] = useState<'users' | 'timetable' | 'ftouri' | 'announcements'>('users');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -194,6 +195,18 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
         >
           <UtensilsCrossed className="h-4 w-4" />
           Ftouri
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('announcements')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+            tab === 'announcements'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 border border-slate-200'
+          }`}
+        >
+          <Megaphone className="h-4 w-4" />
+          {locale === 'ar' ? 'الإعلانات' : 'Annonces'}
         </button>
       </div>
 
@@ -481,6 +494,7 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
       )}
 
       {tab === 'ftouri' && <FtouriSection locale={locale} />}
+      {tab === 'announcements' && <AnnouncementsSection locale={locale} />}
     </div>
   );
 }
