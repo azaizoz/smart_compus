@@ -11,9 +11,9 @@ Future<void> main() async {
 
   await Firebase.initializeApp(
     options: const FirebaseOptions(
-      apiKey: 'demo-api-key-local-emulator',
-      appId: '1:000000000000:android:moncampuslocal',
-      messagingSenderId: '000000000000',
+      apiKey: AppConfig.firebaseApiKey,
+      appId: AppConfig.firebaseAppId,
+      messagingSenderId: AppConfig.firebaseMessagingSenderId,
       projectId: AppConfig.firebaseProjectId,
     ),
   );

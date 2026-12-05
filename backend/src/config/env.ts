@@ -7,6 +7,8 @@ const EnvSchema = z.object({
   FIREBASE_PROJECT_ID: z.string().min(1).default('mon-compus'),
   FIREBASE_AUTH_EMULATOR_HOST: z.string().default('127.0.0.1:9099'),
   FIRESTORE_EMULATOR_HOST: z.string().default('127.0.0.1:8080'),
+  USE_EMULATOR: z.string().default('true'),
+  FIREBASE_SERVICE_ACCOUNT_JSON: z.string().optional(),
   // Master secret used to derive per-session QR keys. No default on purpose:
   // it must come from backend/.env (never from Git).
   QR_MASTER_SECRET_V1: z.string().min(32, 'QR_MASTER_SECRET_V1 must be at least 32 characters'),
