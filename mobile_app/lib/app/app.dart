@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/auth/auth_provider.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
+import '../core/theme/app_theme.dart';
 
 class MonCampusApp extends ConsumerWidget {
   const MonCampusApp({super.key});
@@ -27,10 +28,9 @@ class MonCampusApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       routerConfig: router,
     );
   }

@@ -1,1 +1,59 @@
 @import "tailwindcss";
+
+@theme {
+  --color-white: #221f2a;
+  --color-slate-50: #16141a;
+  --color-slate-100: #1d1a24;
+  --color-slate-200: #2e2a38;
+  --color-slate-300: #453f52;
+  --color-slate-400: #8a8378;
+  --color-slate-500: #a39c92;
+  --color-slate-600: #c9c2b8;
+  --color-slate-700: #e8e2d5;
+  --color-slate-800: #f0ebdf;
+  --color-slate-900: #fff4e0;
+  --color-indigo-50: #12222e;
+  --color-indigo-100: #16324a;
+  --color-indigo-200: #1e4258;
+  --color-indigo-500: #4aa3c7;
+  --color-indigo-600: #2e93c4;
+  --color-indigo-700: #1974a0;
+  --color-indigo-800: #a8d8ea;
+  --color-indigo-950: #d6eaf3;
+  --color-red-50: #3a1f26;
+  --color-red-100: #4a2630;
+  --color-red-200: #6b3442;
+  --color-red-300: #7f2d3a;
+  --color-red-600: #dc2626;
+  --color-red-700: #fca5a5;
+  --color-emerald-100: #1e3a2f;
+  --color-emerald-800: #6ee7b7;
+  --color-amber-50: #33291a;
+  --color-amber-200: #6b5a2e;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background-color: #16141a;
+    color: #fff4e0;
+  }
+  input,
+  select,
+  textarea {
+    color: #fff4e0;
+  }
+  input::placeholder {
+    color: #8a8378;
+  }
+}
+
+/* text-white يبقى أبيض: يستعمل فوق الأزرار والـ badges الملونة */
+.text-white {
+  color: #ffffff;
+}

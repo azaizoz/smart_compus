@@ -18,19 +18,20 @@ import '../features/clubs/clubs_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/timetable/timetable_screen.dart';
+import '../features/home/home_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
 
   return GoRouter(
-    initialLocation: '/timetable',
+    initialLocation: '/accueil',
     redirect: (context, state) {
       final loggingIn = state.matchedLocation == '/login' || state.matchedLocation == '/register';
       if (!authState.isAuthenticated) {
         return loggingIn ? null : '/login';
       }
       if (loggingIn) {
-        return '/timetable';
+        return '/accueil';
       }
       return null;
     },
@@ -38,6 +39,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/accueil',
+        builder: (context, state) => const AccueilScreen(),
       ),
       GoRoute(
         path: '/timetable',
