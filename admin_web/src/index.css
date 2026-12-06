@@ -1,1 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+
+:root {
+  font-family: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  color: #15263d;
+  background: #f5f6f2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --mc-ink: #14263f;
+  --mc-ink-soft: #243a58;
+  --mc-green: #147b68;
+  --mc-green-dark: #0d5f52;
+  --mc-gold: #d6ae63;
+  --mc-paper: #f5f6f2;
+  --mc-line: #e5e9e4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--mc-paper); color: var(--mc-ink); }
+button, input, select, textarea { font: inherit; }
+button { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+button:active { transform: translateY(1px); }
+::selection { background: #d7ebe4; color: var(--mc-ink); }
+
+/* Global controls: legacy Tailwind markup inherits the new premium visual language. */
+.min-h-screen.bg-slate-50 { background: var(--mc-paper); }
+.bg-indigo-600 { background-color: var(--mc-green) !important; }
+.hover\\:bg-indigo-700:hover { background-color: var(--mc-green-dark) !important; }
+.text-indigo-600 { color: var(--mc-green) !important; }
+.border-indigo-600 { border-color: var(--mc-green) !important; }
+.focus\\:ring-indigo-500:focus { --tw-ring-color: #83b9a9 !important; }
+.rounded-2xl { border-radius: 1.2rem; }
+.shadow-sm { box-shadow: 0 8px 28px rgba(20,38,63,.045); }
+.bg-white.border.border-slate-200 { border-color: var(--mc-line); }
+input, select, textarea {
+  border-color: #dce3dd !important;
+  border-radius: 12px !important;
+  background-color: #fff;
+  color: var(--mc-ink);
+  min-height: 42px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #78ad9e !important;
+  box-shadow: 0 0 0 3px rgba(20,123,104,.11);
+}
+table thead { color: #718092; }
+table tbody tr:hover { background: #f7faf7; }
+header { box-shadow: 0 1px 0 rgba(20,38,63,.04); }
+.mc-app-shell { min-height:100vh; background:var(--mc-paper); }
+.mc-sidebar { background:var(--mc-ink); color:#fff; }
+.mc-brand-mark { background:linear-gradient(145deg,#1a8b75,#0b5c50); box-shadow:0 8px 18px rgba(20,123,104,.2); }
+.mc-eyebrow { color:#9aa9b7; font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+@media (max-width: 720px) {
+  .rounded-2xl { border-radius: 1rem; }
+}
