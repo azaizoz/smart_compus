@@ -14,6 +14,7 @@ import '../features/rooms/rooms_free_screen.dart';
 import '../features/support/support_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/exams/exams_screen.dart';
+import '../features/clubs/clubs_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/timetable/timetable_screen.dart';
 
@@ -80,6 +81,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/clubs',
+        builder: (context, state) => const ClubsScreen(),
       ),
       GoRoute(
         path: '/attendance/scan',
