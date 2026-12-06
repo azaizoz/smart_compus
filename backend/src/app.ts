@@ -17,6 +17,7 @@ import { clubsRouter } from './routes/clubs.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { examsRouter } from './routes/exams.js';
 import { roomsRouter } from './routes/rooms.js';
+import { signupRouter } from './routes/signup.js';
 
 export function createApp() {
   const app = express();
@@ -28,7 +29,7 @@ export function createApp() {
       credentials: false,
     }),
   );
-  app.use(express.json({ limit: '256kb' }));
+  app.use(express.json({ limit: '10mb' }));
 
   app.get('/health', (_req, res) => {
     res.json({
@@ -68,6 +69,7 @@ app.use('/api', chatbotRouter);
 app.use('/api', notificationsRouter);
 app.use('/api', examsRouter);
 app.use('/api', roomsRouter);
+app.use('/api', signupRouter);
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = err instanceof Error ? err.message : 'Internal server error';
