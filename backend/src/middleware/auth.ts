@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { adminAuth, adminDb } from '../config/firebase.js';
 
-export type UserRole = 'student' | 'professor' | 'admin' | 'vendeur' | 'cantine';
+export type UserRole = 'student' | 'professor' | 'admin';
 
 export interface AuthenticatedActor {
   uid: string;
@@ -45,7 +45,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     const role = (decoded.role ?? data.role) as UserRole | undefined;
     const isActive = decoded.isActive === true && data.isActive === true;
 
-    if (!role || !['student', 'professor', 'admin', 'vendeur', 'cantine'].includes(role) || !isActive) {
+    if (!role || !['student', 'professor', 'admin'].includes(role) || !isActive) {
       res.status(403).json({ error: 'ACCOUNT_DISABLED', message: 'Account is disabled or unauthorized.' });
       return;
     }

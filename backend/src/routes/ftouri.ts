@@ -190,7 +190,7 @@ ftouriRouter.post('/ftouri/use', async (req, res, next) => {
 // POST /api/ftouri/validate { code } — admin (canteen) only
 const ValidateSchema = z.object({ code: z.string().trim().min(1) });
 
-ftouriRouter.post('/ftouri/validate', requireRole('admin', 'cantine'), async (req, res, next) => {
+ftouriRouter.post('/ftouri/validate', requireRole('admin'), async (req, res, next) => {
   try {
     const parsed = ValidateSchema.safeParse(req.body);
     if (!parsed.success) {

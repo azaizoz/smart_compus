@@ -218,10 +218,6 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    match /signup_requests/{requestId} {
-      allow read, write: if false;
-    }
-
     match /audit_logs/{logId} {
       allow read: if isAdmin();
       allow write: if false;
