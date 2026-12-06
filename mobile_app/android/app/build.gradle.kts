@@ -21,6 +21,14 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+
+    buildTypes {
+        release {
+            // Signing with the debug keys for now, so the release APK installs.
+            // TODO: create a real release keystore before publishing to the Play Store.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
 }
 
 kotlin {
