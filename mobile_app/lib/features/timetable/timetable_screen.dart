@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/contracts/models.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_bottom_nav.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_provider.dart';
 import 'timetable_provider.dart';
-import '../notifications/notifications_provider.dart';
 
 class TimetableScreen extends ConsumerWidget {
   const TimetableScreen({super.key});
@@ -54,163 +55,44 @@ class TimetableScreen extends ConsumerWidget {
     return _todayStr();
   }
 
+  Color _typeColor(String type) {
+    switch (type.toUpperCase()) {
+      case 'TP':
+        return AppColors.lime;
+      case 'TD':
+        return AppColors.yellow;
+      case 'CI':
+        return AppColors.teal;
+      case 'CR':
+        return AppColors.pink;
+      default:
+        return AppColors.teal;
+    }
+  }
+
+  Color _typeOnColor(String type) {
+    switch (type.toUpperCase()) {
+      case 'CI':
+      case 'CR':
+        return Colors.white;
+      default:
+        return AppColors.ink;
+    }
+  }
+
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(timetableProvider);
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
     final role = ref.watch(authProvider).profile?.role;
-    final unreadCount = ref.watch(notificationsProvider).unreadCount;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.timetableTab),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: 0,
-        selectedItemColor: Colors.indigo,
-        unselectedItemColor: Colors.grey,
-        showUnselectedLabels: true,
-        onTap: (index) {
-          if (index == 0) return;
-          if (index == 4) {
-            showModalBottomSheet<void>(
-              context: context,
-              builder: (sheetContext) => SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.campaign_outlined),
-                      title: Text(isAr ? 'الإعلانات' : 'Annonces'),
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        context.push('/announcements');
-                      },
-                    ),
-                    if (role == 'student' || role == 'professor')
-                      ListTile(
-                        leading: const Icon(Icons.groups_outlined),
-                        title: Text(isAr ? 'النوادي' : 'Clubs'),
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          context.push('/clubs');
-                        },
-                      ),
-                    if (role == 'student' || role == 'professor')
-                      ListTile(
-                        leading: const Icon(Icons.event_note_outlined),
-                        title: Text(isAr ? 'الامتحانات' : 'Examens'),
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          context.push('/exams');
-                        },
-                      ),
-                    ListTile(
-                      leading: const Icon(Icons.notifications_outlined),
-                      title: Text(isAr ? 'الإشعارات' : 'Notifications'),
-                      trailing: unreadCount > 0
-                          ? CircleAvatar(
-                              radius: 10,
-                              backgroundColor: Colors.red,
-                              child: Text(
-                                '$unreadCount',
-                                style: const TextStyle(color: Colors.white, fontSize: 11),
-                              ),
-                            )
-                          : null,
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        context.push('/notifications');
-                      },
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.meeting_room_outlined),
-                      title: Text(isAr ? 'قاعة فارغة' : 'Salle libre'),
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        context.push('/rooms/free');
-                      },
-                    ),
-                    if (role == 'student')
-                      ListTile(
-                        leading: const Icon(Icons.checklist),
-                        title: Text(isAr ? 'التذكيرات' : 'Rappels'),
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          context.push('/reminders');
-                        },
-                      ),
-                    if (role == 'student')
-                      ListTile(
-                        leading: const Icon(Icons.support_agent),
-                        title: Text(isAr ? 'الدعم' : 'Support'),
-                        onTap: () {
-                          Navigator.of(sheetContext).pop();
-                          context.push('/support');
-                        },
-                      ),
-                    ListTile(
-                      leading: const Icon(Icons.person_outline),
-                      title: Text(isAr ? 'الملف الشخصي' : 'Profil'),
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        context.go('/profile');
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-            return;
-          }
-          if (index == 1) {
-            if (role == 'student') {
-              context.push('/attendance/scan');
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(isAr
-                      ? 'اضغط على زر بدء الحضور QR في بطاقة الحصة'
-                      : 'Utilise le bouton QR de la séance'),
-                ),
-              );
-            }
-            return;
-          }
-          if (index == 2) {
-            context.push('/grades');
-            return;
-          }
-          if (index == 3) {
-            context.push('/ftouri');
-            return;
-          }
-        },
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.calendar_month),
-            label: isAr ? 'الجدول' : 'Emploi du temps',
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.qr_code_scanner),
-            label: isAr ? 'الحضور' : 'Présence',
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.school_outlined),
-            label: isAr ? 'النتائج' : 'Notes',
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.restaurant),
-            label: 'Ftouri',
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.more_horiz),
-            label: isAr ? 'المزيد' : 'Plus',
-          ),
-        ],
-      ),
+      bottomNavigationBar: const AppBottomNav(current: AppTab.timetable),
       floatingActionButton: FloatingActionButton(
         tooltip: isAr ? 'المساعد الذكي' : 'Assistant',
         onPressed: () => context.push('/chatbot'),
@@ -240,6 +122,178 @@ class TimetableScreen extends ConsumerWidget {
               );
             }
 
+            final scheme = Theme.of(context).colorScheme;
+            final now = DateTime.now();
+            final todayWeekday = now.weekday;
+            final todayCount = state.entries.where((e) => e.dayOfWeek == todayWeekday).length;
+            final days = <int>[];
+            for (final e in state.entries) {
+              if (!days.contains(e.dayOfWeek)) days.add(e.dayOfWeek);
+            }
+            days.sort();
+
+            Widget sessionCard(dynamic entry) {
+              final next = _nextOccurrence(entry.dayOfWeek);
+              ClassCancellation? cancelled;
+              for (final c in state.cancellations) {
+                if (c.timetableEntryId == entry.id && c.occurrenceDate == next) {
+                  cancelled = c;
+                  break;
+                }
+              }
+              final cancelledToday = cancelled != null && cancelled.occurrenceDate == _todayStr();
+              final typeColor = _typeColor(entry.sessionType);
+              final onType = _typeOnColor(entry.sessionType);
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: typeColor,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              entry.sessionType,
+                              style: TextStyle(color: onType, fontWeight: FontWeight.bold, fontSize: 12),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              entry.courseCode,
+                              style: TextStyle(fontWeight: FontWeight.bold, color: scheme.primary, fontSize: 13),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: scheme.primaryContainer,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Text(
+                                entry.formattedTimeRange(),
+                                style: TextStyle(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w600, fontSize: 12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        isAr ? entry.courseTitleAr : entry.courseTitleFr,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          const Icon(Icons.person_outline, size: 16, color: AppColors.muted),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              isAr ? entry.professorNameAr : entry.professorNameFr,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          const Icon(Icons.meeting_room_outlined, size: 16, color: AppColors.muted),
+                          const SizedBox(width: 6),
+                          Text(entry.roomLabel, style: Theme.of(context).textTheme.bodyMedium),
+                        ],
+                      ),
+                      if (cancelled != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: scheme.errorContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            isAr
+                                ? 'ملغاة في ${cancelled.occurrenceDate}${cancelled.reason.isNotEmpty ? ' — ${cancelled.reason}' : ''}'
+                                : 'Annulée le ${cancelled.occurrenceDate}${cancelled.reason.isNotEmpty ? ' — ${cancelled.reason}' : ''}',
+                            style: TextStyle(color: scheme.onErrorContainer, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                      if (role == 'professor') ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: cancelledToday
+                                ? null
+                                : () => context.push('/attendance/generate', extra: entry),
+                            icon: const Icon(Icons.qr_code_2),
+                            label: Text(
+                              cancelledToday
+                                  ? (isAr ? 'الحصة ملغاة اليوم' : 'Séance annulée aujourd’hui')
+                                  : (isAr ? 'إنشاء رمز QR للحضور' : 'Générer le QR de présence'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            Widget dayHeader(int day) {
+              final isToday = day == todayWeekday;
+              return Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 10),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: isToday ? AppColors.pink : AppColors.ink,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _dayName(day, isAr),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      _nextOccurrence(day),
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    ),
+                    if (isToday) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.lime,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          isAr ? 'اليوم' : "Aujourd'hui",
+                          style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold, fontSize: 11),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            }
+
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -248,121 +302,64 @@ class TimetableScreen extends ConsumerWidget {
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: Colors.amber.shade50,
-                      border: Border.all(color: Colors.amber.shade300),
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppColors.yellow,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       l10n.offlineBanner,
-                      style: TextStyle(color: Colors.amber.shade900),
+                      style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600),
                     ),
                   ),
                 if (state.entries.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 48),
                     child: Center(child: Text(l10n.noSchedule)),
-                  ),
-                ...state.entries.map((entry) {
-                  final next = _nextOccurrence(entry.dayOfWeek);
-                  ClassCancellation? cancelled;
-                  for (final c in state.cancellations) {
-                    if (c.timetableEntryId == entry.id && c.occurrenceDate == next) {
-                      cancelled = c;
-                      break;
-                    }
-                  }
-                  final cancelledToday = cancelled != null && cancelled.occurrenceDate == _todayStr();
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    color: cancelled != null ? Colors.red.shade50 : null,
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '${entry.courseCode} · ${entry.sessionType}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.indigo,
-                                ),
-                              ),
-                              Text(
-                                _dayName(entry.dayOfWeek, isAr),
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            isAr ? entry.courseTitleAr : entry.courseTitleFr,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            isAr ? entry.professorNameAr : entry.professorNameFr,
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(entry.roomLabel),
-                              Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: Text(entry.formattedTimeRange()),
-                              ),
-                            ],
-                          ),
-                          if (cancelled != null) ...[
-                            const SizedBox(height: 10),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: Colors.red.shade100,
-                                border: Border.all(color: Colors.red.shade300),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                isAr
-                                    ? 'ملغاة في ${cancelled.occurrenceDate}${cancelled.reason.isNotEmpty ? ' — ${cancelled.reason}' : ''}'
-                                    : 'Annulée le ${cancelled.occurrenceDate}${cancelled.reason.isNotEmpty ? ' — ${cancelled.reason}' : ''}',
-                                style: TextStyle(
-                                  color: Colors.red.shade800,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (role == 'professor') ...[
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton.icon(
-                                onPressed: cancelledToday
-                                    ? null
-                                    : () => context.push(
-                                          '/attendance/generate',
-                                          extra: entry,
-                                        ),
-                                icon: const Icon(Icons.qr_code_2),
-                                label: Text(
-                                  cancelledToday
-                                      ? (isAr ? 'الحصة ملغاة اليوم' : 'Séance annulée aujourd’hui')
-                                      : (isAr ? 'إنشاء رمز QR للحضور' : 'Générer le QR de présence'),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                  )
+                else ...[
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: AppColors.teal,
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                  );
-                }),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isAr ? 'اليوم ${_dayName(todayWeekday, isAr)}' : "Aujourd'hui — ${_dayName(todayWeekday, isAr)}",
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                isAr ? '$todayCount حصص اليوم' : "$todayCount séance(s) aujourd'hui",
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AppColors.lime,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${now.day}/${now.month}',
+                            style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  for (final day in days) ...[
+                    dayHeader(day),
+                    ...state.entries.where((e) => e.dayOfWeek == day).map(sessionCard),
+                  ],
+                ],
               ],
             );
           },
