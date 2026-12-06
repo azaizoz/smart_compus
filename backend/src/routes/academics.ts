@@ -224,6 +224,7 @@ academicsRouter.post('/admin/courses', requireRole('admin'), async (req, res, ne
 
 const TimetableEntrySchema = z.object({
   courseId: z.string().trim().min(1),
+  professorId: z.string().trim().min(1).optional(),
   groupId: z.string().trim().min(1),
   roomLabel: z.string().trim().min(1).max(60),
   dayOfWeek: z.number().int().min(1).max(7),
@@ -253,9 +254,14 @@ academicsRouter.post('/admin/timetable', requireRole('admin'), async (req, res, 
       return;
     }
 
-    const profSnap = await adminDb.collection('users').doc(course.professorId).get();
+    const professorId = data.professorId ?? course.professorId;
+    const profSnap = await adminDb.collection('users').doc(professorId).get();
     if (!profSnap.exists) {
       res.status(400).json({ error: 'PROFESSOR_NOT_FOUND', message: 'Course professor missing.' });
+      return;
+    }
+    if (profSnap.data()?.role !== 'professor') {
+      res.status(400).json({ error: 'INVALID_PROFESSOR', message: 'Assigned user is not a professor.' });
       return;
     }
     const prof = profSnap.data()!;
@@ -282,7 +288,7 @@ academicsRouter.post('/admin/timetable', requireRole('admin'), async (req, res, 
       if (slotsOverlap(candidateSlot, existingSlot)) {
         if (
           existing.groupId === data.groupId ||
-          existing.professorId === course.professorId ||
+          existing.professorId === professorId ||
           existing.roomLabel.toLowerCase() === data.roomLabel.toLowerCase()
         ) {
           res.status(409).json({
@@ -300,7 +306,7 @@ academicsRouter.post('/admin/timetable', requireRole('admin'), async (req, res, 
       courseCode: course.code,
       courseTitleFr: course.titleFr,
       courseTitleAr: course.titleAr,
-      professorId: course.professorId,
+      professorId,
       professorNameFr: prof.fullNameFr,
       professorNameAr: prof.fullNameAr,
       groupId: data.groupId,
