@@ -490,3 +490,231 @@ class AttendanceScanResult {
     );
   }
 }
+
+class RoomInfo {
+  final String id;
+  final String code;
+  final String nameFr;
+  final String type;
+
+  const RoomInfo({
+    required this.id,
+    required this.code,
+    required this.nameFr,
+    required this.type,
+  });
+
+  factory RoomInfo.fromJson(Map<String, dynamic> json) {
+    return RoomInfo(
+      id: json['id'] as String? ?? '',
+      code: json['code'] as String? ?? '',
+      nameFr: json['nameFr'] as String? ?? '',
+      type: json['type'] as String? ?? 'salle',
+    );
+  }
+}
+
+class BusyRoom {
+  final RoomInfo room;
+  final String courseCode;
+  final String courseTitleFr;
+  final String courseTitleAr;
+  final String professorNameFr;
+  final int startMinute;
+  final int endMinute;
+
+  const BusyRoom({
+    required this.room,
+    required this.courseCode,
+    required this.courseTitleFr,
+    required this.courseTitleAr,
+    required this.professorNameFr,
+    required this.startMinute,
+    required this.endMinute,
+  });
+
+  factory BusyRoom.fromJson(Map<String, dynamic> json) {
+    final occ = json['occupiedBy'] as Map<String, dynamic>? ?? {};
+    return BusyRoom(
+      room: RoomInfo.fromJson(json),
+      courseCode: occ['courseCode'] as String? ?? '',
+      courseTitleFr: occ['courseTitleFr'] as String? ?? '',
+      courseTitleAr: occ['courseTitleAr'] as String? ?? '',
+      professorNameFr: occ['professorNameFr'] as String? ?? '',
+      startMinute: occ['startMinute'] as int? ?? 0,
+      endMinute: occ['endMinute'] as int? ?? 0,
+    );
+  }
+}
+
+class AppNotification {
+  final String id;
+  final String title;
+  final String body;
+  final String type;
+  final bool isRead;
+  final String createdAt;
+
+  const AppNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.type,
+    required this.isRead,
+    required this.createdAt,
+  });
+
+  factory AppNotification.fromJson(Map<String, dynamic> json) {
+    return AppNotification(
+      id: json['id'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      body: json['body'] as String? ?? '',
+      type: json['type'] as String? ?? 'general',
+      isRead: json['isRead'] as bool? ?? false,
+      createdAt: json['createdAt'] as String? ?? '',
+    );
+  }
+
+  AppNotification copyWith({bool? isRead}) {
+    return AppNotification(
+      id: id,
+      title: title,
+      body: body,
+      type: type,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt,
+    );
+  }
+}
+
+class Exam {
+  final String id;
+  final String courseId;
+  final String courseCode;
+  final String courseTitleFr;
+  final String courseTitleAr;
+  final String professorId;
+  final String professorNameFr;
+  final String professorNameAr;
+  final String groupId;
+  final String date;
+  final int dayOfWeek;
+  final String start;
+  final String end;
+  final int startMinute;
+  final int endMinute;
+  final String roomLabel;
+  final String? createdBy;
+  final String? createdAt;
+  final bool isActive;
+
+  const Exam({
+    required this.id,
+    required this.courseId,
+    required this.courseCode,
+    required this.courseTitleFr,
+    required this.courseTitleAr,
+    required this.professorId,
+    required this.professorNameFr,
+    required this.professorNameAr,
+    required this.groupId,
+    required this.date,
+    required this.dayOfWeek,
+    required this.start,
+    required this.end,
+    required this.startMinute,
+    required this.endMinute,
+    required this.roomLabel,
+    required this.createdBy,
+    required this.createdAt,
+    required this.isActive,
+  });
+
+  factory Exam.fromJson(Map<String, dynamic> json) {
+    return Exam(
+      id: json['id'] as String? ?? '',
+      courseId: json['courseId'] as String? ?? '',
+      courseCode: json['courseCode'] as String? ?? '',
+      courseTitleFr: json['courseTitleFr'] as String? ?? '',
+      courseTitleAr: json['courseTitleAr'] as String? ?? '',
+      professorId: json['professorId'] as String? ?? '',
+      professorNameFr: json['professorNameFr'] as String? ?? '',
+      professorNameAr: json['professorNameAr'] as String? ?? '',
+      groupId: json['groupId'] as String? ?? '',
+      date: json['date'] as String? ?? '',
+      dayOfWeek: (json['dayOfWeek'] as num?)?.toInt() ?? 0,
+      start: json['start'] as String? ?? '',
+      end: json['end'] as String? ?? '',
+      startMinute: (json['startMinute'] as num?)?.toInt() ?? 0,
+      endMinute: (json['endMinute'] as num?)?.toInt() ?? 0,
+      roomLabel: json['roomLabel'] as String? ?? '',
+      createdBy: json['createdBy'] as String?,
+      createdAt: json['createdAt']?.toString(),
+      isActive: json['isActive'] as bool? ?? true,
+    );
+  }
+}
+
+class Club {
+  final String id;
+  final String nameFr;
+  final String nameAr;
+  final String descriptionFr;
+  final String descriptionAr;
+  final String category;
+  final int memberCount;
+  final bool isMember;
+  final bool isActive;
+  final String? createdByUid;
+  final String? createdAt;
+  final String? updatedAt;
+
+  const Club({
+    required this.id,
+    required this.nameFr,
+    required this.nameAr,
+    required this.descriptionFr,
+    required this.descriptionAr,
+    required this.category,
+    required this.memberCount,
+    required this.isMember,
+    required this.isActive,
+    required this.createdByUid,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory Club.fromJson(Map<String, dynamic> json) {
+    return Club(
+      id: json['id'] as String? ?? '',
+      nameFr: json['nameFr'] as String? ?? '',
+      nameAr: json['nameAr'] as String? ?? '',
+      descriptionFr: json['descriptionFr'] as String? ?? '',
+      descriptionAr: json['descriptionAr'] as String? ?? '',
+      category: json['category'] as String? ?? '',
+      memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
+      isMember: json['isMember'] as bool? ?? false,
+      isActive: json['isActive'] as bool? ?? true,
+      createdByUid: json['createdByUid'] as String?,
+      createdAt: json['createdAt']?.toString(),
+      updatedAt: json['updatedAt']?.toString(),
+    );
+  }
+
+  Club copyWith({int? memberCount, bool? isMember}) {
+    return Club(
+      id: id,
+      nameFr: nameFr,
+      nameAr: nameAr,
+      descriptionFr: descriptionFr,
+      descriptionAr: descriptionAr,
+      category: category,
+      memberCount: memberCount ?? this.memberCount,
+      isMember: isMember ?? this.isMember,
+      isActive: isActive,
+      createdByUid: createdByUid,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
+  }
+}

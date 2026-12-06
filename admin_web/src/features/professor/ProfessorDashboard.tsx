@@ -5,6 +5,7 @@ import { DAYS_LABEL, formatMinute, Locale, T } from '../../i18n/translations';
 import { apiRequest } from '../../services/apiClient';
 import { AttendanceQrView } from './AttendanceQrView';
 import { GradesSection } from './GradesSection';
+import { ProfessorExamsSection } from './ProfessorExamsSection';
 
 interface ProfessorDashboardProps {
   locale: Locale;
@@ -274,6 +275,7 @@ export function ProfessorDashboard({ locale, profile }: ProfessorDashboardProps)
         </div>
       </section>
 
+      <ProfessorExamsSection locale={locale} />
       <GradesSection locale={locale} entries={entries} />
     </div>
   );

@@ -13,12 +13,120 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _forgotEmailController = TextEditingController();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _forgotEmailController.dispose();
     super.dispose();
+  }
+
+  Future<void> _showForgotPasswordDialog(BuildContext context) async {
+    final isAr = ref.read(localeProvider).languageCode == 'ar';
+    _forgotEmailController.text = _emailController.text;
+    var sending = false;
+    var message = '';
+    var isError = false;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: Text(isAr ? 'نسيت كلمة السر؟' : 'Mot de passe oublié ?'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    isAr
+                        ? 'أدخل الإيميل متاعك، نبعثولك رابط باش تبدل كلمة السر.'
+                        : "Entre ton e-mail, on t'envoie un lien pour changer ton mot de passe.",
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _forgotEmailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(
+                      labelText: isAr ? 'الإيميل' : 'E-mail',
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  if (message.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      message,
+                      style: TextStyle(
+                        color: isError ? Colors.red.shade700 : Colors.green.shade700,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: sending ? null : () => Navigator.of(dialogContext).pop(),
+                  child: Text(isAr ? 'تراجع' : 'Annuler'),
+                ),
+                FilledButton(
+                  onPressed: sending
+                      ? null
+                      : () async {
+                          final email = _forgotEmailController.text.trim();
+                          if (email.isEmpty || !email.contains('@')) {
+                            setDialogState(() {
+                              message = isAr ? 'أدخل إيميل صحيح' : 'Entre un e-mail valide';
+                              isError = true;
+                            });
+                            return;
+                          }
+                          setDialogState(() {
+                            sending = true;
+                            message = '';
+                          });
+                          final err = await ref
+                              .read(authProvider.notifier)
+                              .sendPasswordReset(email);
+                          if (!dialogContext.mounted) return;
+                          setDialogState(() {
+                            sending = false;
+                            if (err == null) {
+                              isError = false;
+                              message = isAr
+                                  ? 'بعثنا الرابط — ثبّت الإيميل متاعك'
+                                  : 'Lien envoyé — vérifie ton e-mail';
+                            } else if (err == 'invalid-email') {
+                              isError = true;
+                              message = isAr ? 'الإيميل موش صحيح' : 'E-mail invalide';
+                            } else if (err == 'user-not-found') {
+                              isError = true;
+                              message = isAr
+                                  ? 'ما فماش حساب بهذا الإيميل'
+                                  : 'Aucun compte avec cet e-mail';
+                            } else {
+                              isError = true;
+                              message = isAr
+                                  ? 'صار خطأ — عاود المحاولة'
+                                  : 'Une erreur est survenue — réessaie';
+                            }
+                          });
+                        },
+                  child: sending
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(isAr ? 'إرسال الرابط' : 'Envoyer le lien'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -26,6 +134,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
     final currentLocale = ref.watch(localeProvider);
+    final isAr = currentLocale.languageCode == 'ar';
 
     String? errorMessage;
     if (authState.errorKey == 'studentOnlyError') {
@@ -121,6 +230,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(l10n.signIn),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => _showForgotPasswordDialog(context),
+                  child: Text(isAr ? 'نسيت كلمة السر؟' : 'Mot de passe oublié ?'),
                 ),
               ],
             ),

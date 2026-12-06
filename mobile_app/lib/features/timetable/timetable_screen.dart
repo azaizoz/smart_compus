@@ -5,6 +5,7 @@ import '../../core/contracts/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_provider.dart';
 import 'timetable_provider.dart';
+import '../notifications/notifications_provider.dart';
 
 class TimetableScreen extends ConsumerWidget {
   const TimetableScreen({super.key});
@@ -59,6 +60,7 @@ class TimetableScreen extends ConsumerWidget {
     final state = ref.watch(timetableProvider);
     final isAr = ref.watch(localeProvider).languageCode == 'ar';
     final role = ref.watch(authProvider).profile?.role;
+    final unreadCount = ref.watch(notificationsProvider).unreadCount;
 
     return Scaffold(
       appBar: AppBar(
@@ -85,6 +87,50 @@ class TimetableScreen extends ConsumerWidget {
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         context.push('/announcements');
+                      },
+                    ),
+                    if (role == 'student' || role == 'professor')
+                      ListTile(
+                        leading: const Icon(Icons.groups_outlined),
+                        title: Text(isAr ? 'النوادي' : 'Clubs'),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          context.push('/clubs');
+                        },
+                      ),
+                    if (role == 'student' || role == 'professor')
+                      ListTile(
+                        leading: const Icon(Icons.event_note_outlined),
+                        title: Text(isAr ? 'الامتحانات' : 'Examens'),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          context.push('/exams');
+                        },
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.notifications_outlined),
+                      title: Text(isAr ? 'الإشعارات' : 'Notifications'),
+                      trailing: unreadCount > 0
+                          ? CircleAvatar(
+                              radius: 10,
+                              backgroundColor: Colors.red,
+                              child: Text(
+                                '$unreadCount',
+                                style: const TextStyle(color: Colors.white, fontSize: 11),
+                              ),
+                            )
+                          : null,
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        context.push('/notifications');
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.meeting_room_outlined),
+                      title: Text(isAr ? 'قاعة فارغة' : 'Salle libre'),
+                      onTap: () {
+                        Navigator.of(sheetContext).pop();
+                        context.push('/rooms/free');
                       },
                     ),
                     if (role == 'student')

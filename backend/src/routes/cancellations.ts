@@ -3,6 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { adminDb } from '../config/firebase.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { notifyGroupStudents } from './notifications.js';
 import { writeAuditLog } from '../services/audit.js';
 
 export const cancellationsRouter = Router();
@@ -109,6 +110,13 @@ cancellationsRouter.post('/cancellations', requireRole('professor'), async (req,
       targetCollection: 'class_cancellations',
       targetId: id,
       summary: `Cancelled ${entry.courseCode} for ${entry.groupId} on ${occurrenceDate}`,
+    });
+
+    await notifyGroupStudents(payload.groupId, {
+      title: 'حصة ملغاة',
+      body: `تم إلغاء حصة ${payload.courseTitleFr} (${payload.courseCode}) ليوم ${payload.occurrenceDate}.`,
+      type: 'cancellation',
+      data: { cancellationId: id, courseId: payload.courseId, groupId: payload.groupId, date: payload.occurrenceDate },
     });
 
     res.status(201).json({ cancellation: { id, ...payload } });

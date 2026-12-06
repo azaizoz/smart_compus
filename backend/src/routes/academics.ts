@@ -3,6 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { adminDb } from '../config/firebase.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { notifyGroupStudents, notifyUsers} from './notifications.js';
 import { writeAuditLog } from '../services/audit.js';
 import { isValidMinuteRange, slotsOverlap } from '../services/timetableLogic.js';
 
@@ -329,6 +330,24 @@ academicsRouter.post('/admin/timetable', requireRole('admin'), async (req, res, 
       targetCollection: 'timetable_entries',
       targetId: docRef.id,
       summary: `Created timetable slot ${course.code} for ${data.groupId}`,
+    });
+
+    const dayNamesAr = ['', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    await notifyGroupStudents(payload.groupId, {
+      title: 'حصة جديدة',
+      body: `حصة جديدة: ${payload.courseTitleFr} (${payload.courseCode}) — ${dayNamesAr[payload.dayOfWeek]}، ${payload.roomLabel}`,
+      type: 'slot_added',
+      data: { entryId: docRef.id, courseId: payload.courseId, groupId: payload.groupId },
+    });
+
+    // Notify the professor that the admin added this slot for them
+    const profDayAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][data.dayOfWeek % 7];
+    const profTime = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    await notifyUsers([professorId], {
+      type: 'slot_added',
+      title: 'حصة جديدة',
+      body: `تمت إضافة حصة ${course.titleFr} (${course.code}) — ${profDayAr} ${profTime(data.startMinute)}–${profTime(data.endMinute)}، قاعة ${data.roomLabel}`,
+      data: { entryId: docRef.id, groupId: data.groupId, courseId: data.courseId },
     });
 
     res.status(201).json({ entry: { id: docRef.id, ...payload } });
