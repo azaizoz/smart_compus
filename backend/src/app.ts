@@ -34,6 +34,21 @@ export function createApp() {
     });
   });
 
+  app.get('/', (_req, res) => {
+    res.type('html').send(`<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon Campus — Backend API</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:8vh auto;padding:0 20px;color:#111}h1{font-size:1.6rem}.ok{color:#15803d;font-weight:700}a{color:#1d4ed8}</style>
+</head>
+<body>
+<h1>Mon Campus — Backend API</h1>
+<p><span class="ok">● En ligne</span> — Projet : ${env.FIREBASE_PROJECT_ID} — Fuseau : Africa/Tunis</p>
+<p>API : <a href="/health">/health</a> · Tableau de bord : <a href="https://mon-campus-admin.onrender.com">mon-campus-admin.onrender.com</a></p>
+</body>
+</html>`);
+  });
+
   app.use('/api/me', meRouter);
   app.use('/api/admin/users', adminUsersRouter);
   app.use('/api', academicsRouter);
