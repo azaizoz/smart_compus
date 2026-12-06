@@ -2,7 +2,7 @@
  * Real FSTSBZ faculty data — verified 2026-12-05.
  * Sources: official site fstsbz.rnu.tn, Wikipedia, official FB page,
  * and the official S1 2026-2027 timetables (SI1 + TIC1/TIC2).
- * Rooms: 23 confirmed from the timetables. Salle 5 is probable but
+ * Rooms: 26 confirmed from the timetables. Salle 5 is probable but
  * unconfirmed (noisy OCR) — NOT seeded. No capacities: unknown,
  * do not invent them; admin adds them later from the dashboard.
  * Only called from seedEmulator(), which already refuses to run
@@ -45,6 +45,7 @@ export const ROOMS: FacultyRoom[] = [
   { id: 'room-salle-3', code: 'Salle 3', nameFr: 'Salle 3', type: 'salle' },
   { id: 'room-salle-4', code: 'Salle 4', nameFr: 'Salle 4', type: 'salle' },
   { id: 'room-salle-7', code: 'Salle 7', nameFr: 'Salle 7', type: 'salle' },
+  { id: 'room-salle-8', code: 'Salle 8', nameFr: 'Salle 8', type: 'salle' },
   { id: 'room-salle-b', code: 'Salle B', nameFr: 'Salle B', type: 'salle' },
   { id: 'room-salle-c', code: 'Salle C', nameFr: 'Salle C', type: 'salle' },
   { id: 'room-salle-d', code: 'Salle D', nameFr: 'Salle D', type: 'salle' },
@@ -54,6 +55,8 @@ export const ROOMS: FacultyRoom[] = [
   { id: 'room-labo-telecom-2', code: 'Labo Telecom 2', nameFr: 'Laboratoire Télécom 2', type: 'labo' },
   { id: 'room-labo-electro', code: 'Labo Electro', nameFr: 'Laboratoire Electro', type: 'labo' },
   { id: 'room-labo-physique', code: 'Labo Physique', nameFr: 'Laboratoire de Physique', type: 'labo' },
+  { id: 'room-labo-phys-2', code: 'Labo Phys 2', nameFr: 'Laboratoire de Physique 2', type: 'labo' },
+  { id: 'room-labo-phys-1', code: 'Labo Physique 1', nameFr: 'Laboratoire de Physique 1', type: 'labo' },
   { id: 'room-info-1', code: 'Info 1', nameFr: 'Salle Info 1', type: 'info' },
   { id: 'room-info-2', code: 'Info 2', nameFr: 'Salle Info 2', type: 'info' },
   { id: 'room-info-3', code: 'Info 3', nameFr: 'Salle Info 3', type: 'info' },
@@ -138,7 +141,7 @@ export const TIME_SLOTS = [
 ];
 
 export async function seedFaculty() {
-  console.log('Seeding real FSTSBZ faculty data (23 rooms, 3 departments, 9 groups)...');
+  console.log('Seeding real FSTSBZ faculty data (26 rooms, 3 departments, 9 groups)...');
   await adminDb.collection('faculty').doc(FACULTY.id).set({
     ...FACULTY,
     createdAt: FieldValue.serverTimestamp(),
@@ -178,3 +181,4 @@ export async function seedFaculty() {
   }
   console.log(`Seeded faculty: 1 faculty, ${DEPARTMENTS.length} departments, ${GROUPS.length} groups, ${ROOMS.length} rooms.`);
 }
+
