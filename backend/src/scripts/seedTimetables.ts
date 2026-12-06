@@ -6,8 +6,9 @@
  * - Session types: Cr -> 'CM' (same values as the demo data), TD, TP, CI.
  * - Split cells (two sessions in one slot, TP sub-groups) are kept as
  *   two entries with -a / -b ids; the app shows both in that slot.
- * - Real professors have NO user accounts yet: professorId is a slug
- *   (e.g. prof-ahlem-khlifi) and the name is stored in the entry.
+ * - Real professors now HAVE demo user accounts: uid = the slug
+ *   (e.g. prof-ahlem-khlifi), email <slug>@moncampus.local,
+ *   password = demo password. The name is stored in the entry too.
  *   Demo professors (demo-prof-1/2) keep working with demo entries.
  * - Arabic course/professor names are transliterations.
  * - Remaining timetables (SI1-Gr3/Gr4/Gr5, TIC1, TIC2) are NOT here:
@@ -156,6 +157,31 @@ async function upsertDemoStudent(acc: (typeof NEW_STUDENTS)[number]) {
   });
 }
 
+async function upsertDemoProfessor(slug: string, prof: { nameFr: string; nameAr: string }) {
+  const email = `${slug}@moncampus.local`;
+  try {
+    await adminAuth.getUser(slug);
+    await adminAuth.updateUser(slug, { email, password: DEMO_PASSWORD, displayName: prof.nameFr, disabled: false });
+  } catch {
+    await adminAuth.createUser({ uid: slug, email, password: DEMO_PASSWORD, displayName: prof.nameFr, disabled: false });
+  }
+  await adminAuth.setCustomUserClaims(slug, { role: 'professor', isActive: true });
+  await adminDb.collection('users').doc(slug).set({
+    uid: slug,
+    email,
+    fullNameFr: prof.nameFr,
+    fullNameAr: prof.nameAr,
+    role: 'professor',
+    isActive: true,
+    departmentId: 'dept-math-info',
+    groupId: null,
+    studentCode: null,
+    preferredLocale: 'fr',
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+}
+
 export async function seedTimetables() {
   console.log('Seeding real SI1 timetables (Gr1 + Gr2, 54 entries, 11 courses)...');
   for (const [id, course] of Object.entries(COURSES)) {
@@ -197,5 +223,8 @@ export async function seedTimetables() {
   for (const acc of NEW_STUDENTS) {
     await upsertDemoStudent(acc);
   }
-  console.log(`Seeded timetables: ${Object.keys(COURSES).length} courses, ${ENTRIES.length} entries, ${NEW_STUDENTS.length} students.`);
+  for (const [slug, prof] of Object.entries(PROFS)) {
+    await upsertDemoProfessor(slug, prof);
+  }
+  console.log(`Seeded timetables: ${Object.keys(COURSES).length} courses, ${ENTRIES.length} entries, ${NEW_STUDENTS.length} students, ${Object.keys(PROFS).length} professors.`);
 }

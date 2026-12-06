@@ -52,6 +52,7 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
   const [startTime, setStartTime] = useState('08:30');
   const [endTime, setEndTime] = useState('10:00');
   const [sessionType, setSessionType] = useState<'CM' | 'TD' | 'TP'>('CM');
+  const [slotProfessorId, setSlotProfessorId] = useState('');
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -72,6 +73,7 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
       if (!courseId && refRes.courses.length > 0) {
         setCourseId(refRes.courses[0].id);
         setSlotGroupId(refRes.courses[0].groupIds[0] ?? '');
+        setSlotProfessorId(refRes.courses[0].professorId ?? '');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load data');
@@ -83,6 +85,16 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  // Professors of the selected course's department (its specialty),
+  // always including the course's own professor.
+  const selectedCourse = courses.find((c) => c.id === courseId);
+  const slotProfessors = users.filter(
+    (u) =>
+      u.role === 'professor' &&
+      u.isActive &&
+      (u.departmentId === selectedCourse?.departmentId || u.uid === selectedCourse?.professorId),
+  );
 
   async function handleCreateUser(e: FormEvent) {
     e.preventDefault();
@@ -133,6 +145,7 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
         method: 'POST',
         body: JSON.stringify({
           courseId,
+          professorId: slotProfessorId || undefined,
           groupId: slotGroupId,
           roomLabel: roomLabel.trim(),
           dayOfWeek: Number(dayOfWeek),
@@ -398,6 +411,7 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
                 setCourseId(nextId);
                 const found = courses.find((c) => c.id === nextId);
                 if (found?.groupIds[0]) setSlotGroupId(found.groupIds[0]);
+                if (found?.professorId) setSlotProfessorId(found.professorId);
               }}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             >
@@ -417,6 +431,18 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
                   {g.code}
                 </option>
               ))}
+            </select>
+            <label className="block text-xs font-medium text-slate-500">{t.roleProfessor}</label>
+            <select
+              value={slotProfessorId}
+              onChange={(e) => setSlotProfessorId(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              {slotProfessors.map((u) => (
+                  <option key={u.uid} value={u.uid}>
+                    {locale === 'ar' ? u.fullNameAr : u.fullNameFr}
+                  </option>
+                ))}
             </select>
             <input
               type="text"
