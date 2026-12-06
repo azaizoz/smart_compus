@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/contracts/models.dart';
 import '../../core/services/api_client.dart';
+import '../../core/services/push_messaging.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
 
@@ -88,6 +91,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       _ref.read(localeProvider.notifier).state = Locale(profile.preferredLocale);
       state = AuthState(profile: profile, loading: false);
+      // Register this device for push notifications (best-effort, non-blocking).
+      unawaited(registerPushToken(_ref, _ref.read(apiClientProvider)));
     } catch (_) {
       await FirebaseAuth.instance.signOut();
       state = const AuthState(
@@ -105,6 +110,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
       });
     } catch (_) {
       // Non-blocking preference sync
+    }
+  }
+
+  /// Sends a Firebase password-reset email. Returns null on success,
+  /// or the FirebaseAuthException code (e.g. 'invalid-email',
+  /// 'user-not-found') on failure.
+  Future<String?> sendPasswordReset(String email) async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.code;
+    } catch (_) {
+      return 'unknown';
     }
   }
 

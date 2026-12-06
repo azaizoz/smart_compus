@@ -10,8 +10,11 @@ import '../features/ftouri/ftouri_screen.dart';
 import '../features/announcements/announcements_screen.dart';
 import '../features/chatbot/chatbot_screen.dart';
 import '../features/reminders/reminders_screen.dart';
+import '../features/rooms/rooms_free_screen.dart';
 import '../features/support/support_screen.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/exams/exams_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/timetable/timetable_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -51,6 +54,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const AnnouncementsScreen(),
       ),
       GoRoute(
+        path: '/rooms/free',
+        builder: (context, state) => const RoomsFreeScreen(),
+      ),
+      GoRoute(
         path: '/chatbot',
         builder: (context, state) => const ChatbotScreen(),
       ),
@@ -65,6 +72,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/profile',
         builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
+        path: '/exams',
+        builder: (context, state) => const ExamsScreen(),
+      ),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
         path: '/attendance/scan',
