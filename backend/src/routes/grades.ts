@@ -3,6 +3,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { adminDb } from '../config/firebase.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
+import { notifyUsers } from './notifications.js';
 import { writeAuditLog } from '../services/audit.js';
 
 export const gradesRouter = Router();
@@ -249,6 +250,15 @@ async function setPublished(req: any, res: any, next: any, value: boolean) {
       targetId: id,
       summary: `${value ? 'Published' : 'Unpublished'} grade ${id}`,
     });
+
+    if (value) {
+      await notifyUsers([data.studentId], {
+        title: 'نتيجة جديدة',
+        body: `تم نشر نتيجتك في ${data.courseCode ?? data.courseId}${data.average != null ? ` — المعدل: ${data.average}` : ''}`,
+        type: 'grade_published',
+        data: { gradeId: id, courseId: data.courseId, studentId: data.studentId },
+      });
+    }
     res.json({ ok: true });
   } catch (err) {
     next(err);

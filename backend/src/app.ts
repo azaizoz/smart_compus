@@ -13,6 +13,10 @@ import { supportRouter } from './routes/support.js';
 import { ftouriRouter } from './routes/ftouri.js';
 import { meRouter } from './routes/me.js';
 import { chatbotRouter } from './routes/chatbot';
+import { clubsRouter } from './routes/clubs.js';
+import { notificationsRouter } from './routes/notifications.js';
+import { examsRouter } from './routes/exams.js';
+import { roomsRouter } from './routes/rooms.js';
 
 export function createApp() {
   const app = express();
@@ -60,6 +64,10 @@ export function createApp() {
   app.use('/api', supportRouter);
   app.use('/api', ftouriRouter);
 app.use('/api', chatbotRouter);
+  app.use('/api', clubsRouter);
+app.use('/api', notificationsRouter);
+app.use('/api', examsRouter);
+app.use('/api', roomsRouter);
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     const message = err instanceof Error ? err.message : 'Internal server error';
