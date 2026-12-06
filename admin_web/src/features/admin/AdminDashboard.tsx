@@ -1,9 +1,10 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { Calendar, LifeBuoy, Megaphone, Plus, Trash2, Users, UtensilsCrossed } from 'lucide-react';
+import { Calendar, GraduationCap, LifeBuoy, Megaphone, Plus, Trash2, Users, UtensilsCrossed } from 'lucide-react';
 import {
   Course,
   Department,
   Group,
+  Room,
   TimetableEntry,
   UserProfile,
   UserRole,
@@ -12,6 +13,8 @@ import { DAYS_LABEL, formatMinute, Locale, T } from '../../i18n/translations';
 import { apiRequest } from '../../services/apiClient';
 import { FtouriSection } from './FtouriSection';
 import { AnnouncementsSection } from './AnnouncementsSection';
+import { ClubsSection } from './ClubsSection';
+import { ExamsSection } from './ExamsSection';
 import { SupportSection } from './SupportSection';
 
 interface AdminDashboardProps {
@@ -25,7 +28,7 @@ function parseTimeToMinutes(hhmm: string): number {
 
 export function AdminDashboard({ locale }: AdminDashboardProps) {
   const t = T[locale];
-  const [tab, setTab] = useState<'users' | 'timetable' | 'ftouri' | 'announcements' | 'support'>('users');
+  const [tab, setTab] = useState<'users' | 'timetable' | 'ftouri' | 'announcements' | 'support' | 'clubs' | 'exams'>('users');
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -47,7 +50,8 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
   // Create timetable slot form
   const [courseId, setCourseId] = useState('');
   const [slotGroupId, setSlotGroupId] = useState('');
-  const [roomLabel, setRoomLabel] = useState('Salle Démo A1');
+  const [roomLabel, setRoomLabel] = useState('');
+  const [freeRooms, setFreeRooms] = useState<Room[]>([]);
   const [dayOfWeek, setDayOfWeek] = useState(1);
   const [startTime, setStartTime] = useState('08:30');
   const [endTime, setEndTime] = useState('10:00');
@@ -85,6 +89,25 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  const loadFreeRooms = useCallback(async () => {
+    try {
+      const res = await apiRequest<{ freeRooms: Room[] }>(
+        `/rooms/free-weekly?dayOfWeek=${dayOfWeek}&start=${startTime}&end=${endTime}`,
+      );
+      setFreeRooms(res.freeRooms);
+      setRoomLabel((prev) => {
+        if (prev && res.freeRooms.some((r) => r.code === prev)) return prev;
+        return res.freeRooms[0]?.code ?? '';
+      });
+    } catch {
+      setFreeRooms([]);
+    }
+  }, [dayOfWeek, startTime, endTime]);
+
+  useEffect(() => {
+    loadFreeRooms();
+  }, [loadFreeRooms]);
 
   // Professors of the selected course's department (its specialty),
   // always including the course's own professor.
@@ -234,6 +257,30 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
           <LifeBuoy className="h-4 w-4" />
           {locale === 'ar' ? 'الدعم' : 'Support'}
         </button>
+        <button
+          type="button"
+          onClick={() => setTab('clubs')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+            tab === 'clubs'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 border border-slate-200'
+          }`}
+        >
+          <Users className="h-4 w-4" />
+          {locale === 'ar' ? 'النوادي' : 'Clubs'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('exams')}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+            tab === 'exams'
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white text-slate-700 border border-slate-200'
+          }`}
+        >
+          <GraduationCap className="h-4 w-4" />
+          {locale === 'ar' ? 'الامتحانات' : 'Examens'}
+        </button>
       </div>
 
       {error && (
@@ -336,7 +383,8 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
             )}
             <button
               type="submit"
-              className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              disabled={freeRooms.length === 0}
+              className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               {t.createAccount}
             </button>
@@ -444,14 +492,24 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
                   </option>
                 ))}
             </select>
-            <input
-              type="text"
-              required
-              placeholder={t.room}
+            <select
               value={roomLabel}
               onChange={(e) => setRoomLabel(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
+            >
+              {freeRooms.length === 0 && (
+                <option value="">
+                  {locale === 'ar'
+                    ? 'لا توجد قاعات فارغة في هذا الوقت'
+                    : 'Aucune salle libre à cet horaire'}
+                </option>
+              )}
+              {freeRooms.map((r) => (
+                <option key={r.id} value={r.code}>
+                  {r.code} — {r.nameFr}
+                </option>
+              ))}
+            </select>
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={dayOfWeek}
@@ -535,6 +593,8 @@ export function AdminDashboard({ locale }: AdminDashboardProps) {
       {tab === 'ftouri' && <FtouriSection locale={locale} />}
       {tab === 'announcements' && <AnnouncementsSection locale={locale} />}
       {tab === 'support' && <SupportSection locale={locale} />}
+      {tab === 'clubs' && <ClubsSection locale={locale} />}
+      {tab === 'exams' && <ExamsSection locale={locale} />}
     </div>
   );
 }

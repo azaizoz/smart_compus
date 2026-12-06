@@ -56,3 +56,10 @@ export interface TimetableEntry {
   sessionType: 'CM' | 'TD' | 'TP';
   semester: string;
 }
+
+export interface Room {
+  id: string;
+  code: string;
+  nameFr: string;
+  type: 'amphi' | 'salle' | 'labo' | 'info';
+}
