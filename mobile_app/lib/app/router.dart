@@ -14,7 +14,9 @@ import '../features/rooms/rooms_free_screen.dart';
 import '../features/support/support_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/exams/exams_screen.dart';
+import '../features/clubs/clubs_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/auth/register_screen.dart';
 import '../features/timetable/timetable_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -23,7 +25,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/timetable',
     redirect: (context, state) {
-      final loggingIn = state.matchedLocation == '/login';
+      final loggingIn = state.matchedLocation == '/login' || state.matchedLocation == '/register';
       if (!authState.isAuthenticated) {
         return loggingIn ? null : '/login';
       }
@@ -80,6 +82,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/clubs',
+        builder: (context, state) => const ClubsScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
         path: '/attendance/scan',

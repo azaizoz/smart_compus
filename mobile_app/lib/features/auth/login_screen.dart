@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import 'auth_provider.dart';
@@ -235,6 +236,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 TextButton(
                   onPressed: () => _showForgotPasswordDialog(context),
                   child: Text(isAr ? 'نسيت كلمة السر؟' : 'Mot de passe oublié ?'),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/register'),
+                  child: Text(isAr ? 'ما عندكش حساب؟ أنشئ حساب' : "Pas de compte ? Créer un compte"),
                 ),
               ],
             ),

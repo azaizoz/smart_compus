@@ -17,6 +17,7 @@ import { clubsRouter } from './routes/clubs.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { examsRouter } from './routes/exams.js';
 import { roomsRouter } from './routes/rooms.js';
+import { authRouter } from './routes/auth.js';
 
 export function createApp() {
   const app = express();
@@ -55,7 +56,8 @@ export function createApp() {
 
   app.use('/api/me', meRouter);
   app.use('/api/admin/users', adminUsersRouter);
-  app.use('/api', academicsRouter);
+  app.use('/api/auth', authRouter);
+app.use('/api', academicsRouter);
   app.use('/api', attendanceRouter);
   app.use('/api', cancellationsRouter);
   app.use('/api', gradesRouter);
